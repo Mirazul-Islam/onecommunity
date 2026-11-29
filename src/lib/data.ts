@@ -31,3 +31,13 @@ export async function subscriberStats() {
   );
   return { total: Number(row?.total ?? 0), janazah: Number(row?.janazah ?? 0), sick: Number(row?.sick ?? 0) };
 }
+
+/** Public pages use this so a database hiccup shows an empty list instead of crashing the page. */
+export async function orFallback<T>(promise: Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await promise;
+  } catch (err) {
+    console.error("[data] falling back after database error:", err);
+    return fallback;
+  }
+}

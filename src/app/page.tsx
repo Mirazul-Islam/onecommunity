@@ -2,14 +2,17 @@ import Link from "next/link";
 import { ArrowRight, Bell, BellRing, Check, HeartHandshake, MessageSquareText, ShieldCheck, Users } from "lucide-react";
 import { HeroScene, JanazahArt, Lantern, PhoneArt, SeedArt, SickVisitArt, Divider } from "@/components/art";
 import { AnnouncementCard } from "@/components/announcement-card";
-import { listAnnouncements, subscriberStats } from "@/lib/data";
+import { listAnnouncements, orFallback, subscriberStats } from "@/lib/data";
 import { narrations } from "@/lib/content";
 import { site } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [active, stats] = await Promise.all([listAnnouncements({ status: "active", limit: 6 }), subscriberStats()]);
+  const [active, stats] = await Promise.all([
+    orFallback(listAnnouncements({ status: "active", limit: 6 }), []),
+    orFallback(subscriberStats(), { total: 0, janazah: 0, sick: 0 }),
+  ]);
   const rights = narrations.find((n) => n.theme === "both")!;
 
   return (

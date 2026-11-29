@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { AnnouncementCard } from "@/components/announcement-card";
-import { listAnnouncements } from "@/lib/data";
+import { listAnnouncements, orFallback } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Announcements",
@@ -20,8 +20,8 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   const { type: rawType } = await searchParams;
   const type = rawType === "janazah" || rawType === "sick" ? rawType : undefined;
   const [active, past] = await Promise.all([
-    listAnnouncements({ status: "active", type }),
-    listAnnouncements({ status: "archived", type, limit: 12 }),
+    orFallback(listAnnouncements({ status: "active", type }), []),
+    orFallback(listAnnouncements({ status: "archived", type, limit: 12 }), []),
   ]);
 
   return (

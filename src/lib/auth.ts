@@ -43,7 +43,18 @@ export async function destroySession() {
   (await cookies()).delete(COOKIE);
 }
 
+/** Returns a human-readable problem if admin login can't work in this environment. */
+export async function adminConfigProblem() {
+  if (!isProd) return null;
+  const missing = [
+    !process.env.ADMIN_PASSWORD && "ADMIN_PASSWORD",
+    (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 16) && "SESSION_SECRET",
+  ].filter(Boolean);
+  return missing.length ? `Set ${missing.join(" and ")} in your hosting environment variables, then redeploy.` : null;
+}
+
 export async function isAdmin() {
+  if (await adminConfigProblem()) return false;
   const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return false;
   const idx = value.lastIndexOf(".");

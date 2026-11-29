@@ -23,7 +23,27 @@ function hashCode(phone: string, code: string) {
   return sha256(`${phone}:${code}:${process.env.SESSION_SECRET || "dev"}`);
 }
 
-export async function requestCode(input: {
+const UNAVAILABLE = "Text alerts are temporarily unavailable. Please try again a little later.";
+
+export async function requestCode(input: Parameters<typeof requestCodeInner>[0]): Promise<RequestCodeResult> {
+  try {
+    return await requestCodeInner(input);
+  } catch (err) {
+    console.error("[subscribe] requestCode failed:", err);
+    return { ok: false, error: UNAVAILABLE };
+  }
+}
+
+export async function verifyCode(input: Parameters<typeof verifyCodeInner>[0]): Promise<VerifyResult> {
+  try {
+    return await verifyCodeInner(input);
+  } catch (err) {
+    console.error("[subscribe] verifyCode failed:", err);
+    return { ok: false, error: UNAVAILABLE };
+  }
+}
+
+async function requestCodeInner(input: {
   phone: string;
   purpose: Purpose;
   name?: string;
@@ -67,7 +87,7 @@ export async function requestCode(input: {
   };
 }
 
-export async function verifyCode(input: { phone: string; code: string; purpose: Purpose }): Promise<VerifyResult> {
+async function verifyCodeInner(input: { phone: string; code: string; purpose: Purpose }): Promise<VerifyResult> {
   const phone = normalizePhone(input.phone);
   const code = (input.code || "").replace(/\D/g, "");
   if (!phone || code.length !== 6) return { ok: false, error: "Enter the 6-digit code we texted you." };

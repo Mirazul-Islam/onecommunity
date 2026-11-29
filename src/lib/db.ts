@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient, type Client, type InValue } from "@libsql/client";
+import type { Client, InValue } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -63,25 +63,52 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_rate_events ON rate_events(key, at)`,
 ];
 
-const globalForDb = globalThis as unknown as { __db?: Client; __dbReady?: Promise<void> };
+const globalForDb = globalThis as unknown as { __db?: Promise<Client>; __dbReady?: Promise<void> };
 
-function client(): Client {
+/** True on serverless hosts (Netlify, Vercel, AWS Lambda) where the local disk is read-only / temporary. */
+const isServerless = Boolean(process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+export class DatabaseNotConfiguredError extends Error {
+  constructor() {
+    super(
+      "DATABASE_URL is not set to a hosted database. Serverless hosts like Netlify and Vercel cannot store a " +
+        "local SQLite file. Create a free Turso database and set DATABASE_URL (libsql://...) and " +
+        "DATABASE_AUTH_TOKEN in your site's environment variables. See README.md → Deploying.",
+    );
+    this.name = "DatabaseNotConfiguredError";
+  }
+}
+
+async function createDbClient(): Promise<Client> {
+  const url = process.env.DATABASE_URL || "file:./data/community.db";
+  const authToken = process.env.DATABASE_AUTH_TOKEN || undefined;
+
+  if (url.startsWith("file:")) {
+    if (isServerless) throw new DatabaseNotConfiguredError();
+    fs.mkdirSync(path.dirname(path.resolve(url.slice("file:".length))), { recursive: true });
+    const { createClient } = await import("@libsql/client"); // native SQLite, for local files
+    return createClient({ url, authToken });
+  }
+  // Remote database (Turso): the pure-HTTP client needs no native binaries, so it works on any host.
+  const { createClient } = await import("@libsql/client/web");
+  return createClient({ url: url.replace(/^libsql:/, "https:"), authToken });
+}
+
+function client(): Promise<Client> {
   if (!globalForDb.__db) {
-    const url = process.env.DATABASE_URL || "file:./data/community.db";
-    if (url.startsWith("file:")) {
-      const file = url.slice("file:".length);
-      fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
-    }
-    globalForDb.__db = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
+    globalForDb.__db = createDbClient().catch((err) => {
+      globalForDb.__db = undefined;
+      throw err;
+    });
   }
   return globalForDb.__db;
 }
 
 async function ready(): Promise<Client> {
-  const db = client();
+  const db = await client();
   if (!globalForDb.__dbReady) {
     globalForDb.__dbReady = (async () => {
-      for (const stmt of SCHEMA) await db.execute(stmt);
+      await db.batch(SCHEMA, "write");
     })().catch((err) => {
       globalForDb.__dbReady = undefined;
       throw err;

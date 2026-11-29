@@ -57,10 +57,23 @@ Without Twilio credentials the site runs in **SMS dev mode**: texts are printed 
 
 ## Deploying
 
-- **A small VPS / Render / Railway with a persistent disk:** `npm run build && npm start`, keep `DATABASE_URL=file:./data/community.db` on the persistent disk.
-- **Vercel (serverless):** create a free [Turso](https://turso.tech) database and set `DATABASE_URL=libsql://…` and `DATABASE_AUTH_TOKEN`. (A local SQLite file does not persist on serverless hosting.)
+### Netlify or Vercel (serverless)
+Serverless hosts can't keep a database file on disk, so the site needs a hosted database. [Turso](https://turso.tech) is free and uses the same SQLite format.
 
-Database tables are created automatically on first run.
+1. Sign up at turso.tech → **Create database** (pick a region close to Halifax, e.g. `aws-us-east-1`).
+2. On the database page copy the **URL** (`libsql://….turso.io`) and click **Create token** to get an auth token.
+3. In Netlify: **Site configuration → Environment variables**, add:
+   - `DATABASE_URL` = the `libsql://…` URL
+   - `DATABASE_AUTH_TOKEN` = the token
+   - `ADMIN_PASSWORD`, `SESSION_SECRET`
+   - `NEXT_PUBLIC_SITE_URL` = `https://your-site.netlify.app` (or your own domain)
+   - Twilio and PayPal variables when you have them
+4. **Deploys → Trigger deploy → Clear cache and deploy site.** (`NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.)
+
+Tables are created automatically on the first request. If the database isn't configured, public pages still load (with no announcements), the subscribe form says alerts are temporarily unavailable, and the function logs explain what to set.
+
+### A small VPS / Render / Railway with a persistent disk
+`npm run build && npm start`, keeping `DATABASE_URL=file:./data/community.db` on the persistent disk (or use Turso there too).
 
 ## Tech
 
