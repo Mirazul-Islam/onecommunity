@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, HeartHandshake, Menu, X } from "lucide-react";
+import { BellRing, HeartHandshake, Menu, X } from "lucide-react";
 import { LogoMark } from "./art";
 
 const NAV = [
@@ -20,13 +20,13 @@ export function SiteHeader({ siteName }: { siteName: string }) {
   return (
     <header className="sticky top-0 z-40 border-b border-linen/70 bg-sand/85 backdrop-blur-lg">
       <div className="container-x flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="group flex items-center gap-2.5" aria-label={`${siteName} home`}>
-          <span className="grid size-9 place-items-center rounded-xl bg-pine text-gold-light shadow-soft transition group-hover:rotate-45">
+        <Link href="/" className="group flex min-w-0 items-center gap-2.5" aria-label={`${siteName} home`}>
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-pine text-gold-light shadow-soft transition group-hover:rotate-45">
             <LogoMark className="size-6 transition group-hover:-rotate-45" />
           </span>
           <span className="leading-tight">
-            <span className="block font-display text-lg font-semibold">{siteName}</span>
-            <span className="block text-[11px] font-medium uppercase tracking-[0.2em] text-muted">One Community</span>
+            <span className="block whitespace-nowrap font-display text-base font-semibold sm:text-lg">{siteName}</span>
+            <span className="hidden text-[11px] font-medium uppercase tracking-[0.2em] text-muted sm:block">One Community</span>
           </span>
         </Link>
 
@@ -45,19 +45,33 @@ export function SiteHeader({ siteName }: { siteName: string }) {
               </Link>
             );
           })}
-          <Link href="/subscribe" className="btn-primary ml-2 py-2.5">
-            <Bell className="size-4" /> Get alerts
+          <Link
+            href="/subscribe"
+            className="btn-gold relative ml-3 py-2.5 pl-4 pr-5 ring-4 ring-gold/20 hover:ring-gold/30"
+          >
+            <BellRing className="size-4 animate-ring" /> Get free alerts
+            <span className="absolute -right-1 -top-1 flex size-3" aria-hidden="true">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald opacity-60" />
+              <span className="relative inline-flex size-3 rounded-full border-2 border-sand bg-emerald" />
+            </span>
           </Link>
         </nav>
 
+        <div className="flex shrink-0 items-center gap-2 md:hidden">
+          {pathname !== "/subscribe" && (
+            <Link href="/subscribe" className="btn-gold whitespace-nowrap px-3.5 py-2.5 ring-4 ring-gold/20">
+              <BellRing className="size-4 animate-ring max-[379px]:hidden" /> Get alerts
+            </Link>
+          )}
         <button
-          className="grid size-10 place-items-center rounded-full border border-linen bg-white md:hidden"
+          className="grid size-10 place-items-center rounded-full border border-linen bg-white"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
+        </div>
       </div>
 
       {open && (
@@ -69,10 +83,10 @@ export function SiteHeader({ siteName }: { siteName: string }) {
               </Link>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <Link href="/subscribe" className="btn-primary">
-                <Bell className="size-4" /> Get alerts
+              <Link href="/subscribe" className="btn-gold">
+                <BellRing className="size-4" /> Get alerts
               </Link>
-              <Link href="/donate" className="btn-gold">
+              <Link href="/donate" className="btn-primary">
                 <HeartHandshake className="size-4" /> Donate
               </Link>
             </div>

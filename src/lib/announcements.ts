@@ -77,9 +77,10 @@ export function nowLocal() {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
-/** SQLite "YYYY-MM-DD HH:MM:SS" (UTC) → friendly relative text. */
-export function timeAgo(sqliteUtc: string) {
-  const then = new Date(sqliteUtc.replace(" ", "T") + "Z").getTime();
+/** ISO timestamp → friendly relative text. */
+export function timeAgo(iso: string) {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
   const diff = Math.max(0, Date.now() - then) / 1000;
   if (diff < 60) return "just now";
   if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;

@@ -27,7 +27,7 @@ npm run dev
 
 Open http://localhost:3000. Admin is at http://localhost:3000/admin (in development the password defaults to `admin` if `ADMIN_PASSWORD` is not set).
 
-Without Twilio credentials the site runs in **SMS dev mode**: texts are printed to the terminal and the verification code is shown on screen, so you can test everything without sending real messages.
+You'll need Firebase settings (see **Firebase** below) or the Firestore emulator. Without Twilio credentials the site runs in **SMS dev mode**: texts are printed to the terminal and the verification code is shown on screen, so you can test everything without sending real messages.
 
 ## Configuration (`.env.local` / hosting environment variables)
 
@@ -37,13 +37,25 @@ Without Twilio credentials the site runs in **SMS dev mode**: texts are printed 
 | `NEXT_PUBLIC_SITE_URL` | Public URL, used for links inside text messages. |
 | `ADMIN_PASSWORD` | Password for `/admin`. **Required in production.** |
 | `SESSION_SECRET` | Long random string for signing admin sessions (`openssl rand -hex 32`). **Required in production.** |
-| `DATABASE_URL` | `file:./data/community.db` (SQLite file) or a Turso `libsql://…` URL. |
-| `DATABASE_AUTH_TOKEN` | Only for Turso. |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Firestore database access (from a Firebase service account key). |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio credentials for sending SMS. |
 | `TWILIO_MESSAGING_SERVICE_SID` *or* `TWILIO_FROM_NUMBER` | Sender. A Messaging Service is recommended for sending to many people. |
 | `NEXT_PUBLIC_PAYPAL_HOSTED_BUTTON_ID` | Option A: a PayPal Donate button ID. |
 | `NEXT_PUBLIC_PAYPAL_BUSINESS` | Option B: PayPal business email / merchant ID (donors pick the amount on the site). |
 | `NEXT_PUBLIC_PAYPAL_CURRENCY` | Default `CAD`. |
+
+### Firebase (database)
+All data — subscribers, announcements, verification codes and the text-message log — is stored in **Cloud Firestore**. Only the website's server talks to Firestore (via the Admin SDK); browsers never do.
+
+1. In the [Firebase console](https://console.firebase.google.com), open your project → **Build → Firestore Database → Create database** (production mode, region `northamerica-northeast1` (Montréal) to keep data in Canada).
+2. **Project settings → Service accounts → Generate new private key.** A JSON file downloads — keep it private.
+3. Copy `project_id`, `client_email` and `private_key` from that file into `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (in Netlify paste the private key exactly as it appears in the JSON, including the `\n`s).
+4. Lock down direct access by publishing the included rules: paste `firestore.rules` into **Firestore → Rules**, or run `npx firebase-tools deploy --only firestore:rules`.
+5. Optional: add TTL policies on the `expire_at` field for the `verifications` and `rate_limits` collections so old codes clean themselves up.
+
+No indexes need to be created. Collections: `announcements`, `subscribers` (document id = phone number), `messages`, `verifications`, `rate_limits`, `meta`.
+
+For local development without touching real data, run the Firestore emulator (`npx firebase-tools emulators:start --only firestore`) and set `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`.
 
 ### Setting up SMS (Twilio)
 1. Create a Twilio account and buy a Canadian phone number (or create a Messaging Service with one).
@@ -57,27 +69,19 @@ Without Twilio credentials the site runs in **SMS dev mode**: texts are printed 
 
 ## Deploying
 
-### Netlify or Vercel (serverless)
-Serverless hosts can't keep a database file on disk, so the site needs a hosted database. [Turso](https://turso.tech) is free and uses the same SQLite format.
-
-1. Sign up at turso.tech → **Create database** (pick a region close to Halifax, e.g. `aws-us-east-1`).
-2. On the database page copy the **URL** (`libsql://….turso.io`) and click **Create token** to get an auth token.
-3. In Netlify: **Site configuration → Environment variables**, add:
-   - `DATABASE_URL` = the `libsql://…` URL
-   - `DATABASE_AUTH_TOKEN` = the token
+### Netlify
+1. **Site configuration → Environment variables**, add:
+   - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
    - `ADMIN_PASSWORD`, `SESSION_SECRET`
    - `NEXT_PUBLIC_SITE_URL` = `https://your-site.netlify.app` (or your own domain)
    - Twilio and PayPal variables when you have them
-4. **Deploys → Trigger deploy → Clear cache and deploy site.** (`NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.)
+2. **Deploys → Trigger deploy → Clear cache and deploy site.** (`NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.)
 
-Tables are created automatically on the first request. If the database isn't configured, public pages still load (with no announcements), the subscribe form says alerts are temporarily unavailable, and the function logs explain what to set.
-
-### A small VPS / Render / Railway with a persistent disk
-`npm run build && npm start`, keeping `DATABASE_URL=file:./data/community.db` on the persistent disk (or use Turso there too).
+If Firebase isn't configured, public pages still load (with no announcements), the subscribe form says alerts are temporarily unavailable, and the function logs explain what to set.
 
 ## Tech
 
-Next.js (App Router, server actions), React, Tailwind CSS, libSQL/SQLite, Twilio REST API, PayPal Donate. All illustrations are hand-built SVG in `src/components/art.tsx`, so they’re crisp on every screen and need no image files.
+Next.js (App Router, server actions), React, Tailwind CSS, Firebase Cloud Firestore (Admin SDK), Twilio REST API, PayPal Donate. All illustrations are hand-built SVG in `src/components/art.tsx`, so they’re crisp on every screen and need no image files.
 
 ## Content
 

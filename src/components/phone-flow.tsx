@@ -90,8 +90,33 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
             className="space-y-6"
             noValidate
           >
+            {mode === "subscribe" && (
+              <div>
+                <label htmlFor="name" className="field-label">
+                  Your name <span className="text-rose" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="name"
+                  autoComplete="name"
+                  placeholder="e.g. Aisha Rahman"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={`field ${error?.field === "name" ? "border-rose ring-4 ring-rose/15" : ""}`}
+                  aria-invalid={error?.field === "name"}
+                  aria-describedby={error?.field === "name" ? "name-error" : undefined}
+                  maxLength={80}
+                  required
+                />
+                {error?.field === "name" && (
+                  <p id="name-error" className="mt-1.5 text-sm text-[#8a3b33]">{error.msg}</p>
+                )}
+              </div>
+            )}
+
             <div>
-              <label htmlFor="phone" className="field-label">Mobile number</label>
+              <label htmlFor="phone" className="field-label">
+                Mobile number <span className="text-rose" aria-hidden="true">*</span>
+              </label>
               <div className="relative">
                 <Phone className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
                 <input
@@ -113,20 +138,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
 
             {mode === "subscribe" && (
               <>
-                <div>
-                  <label htmlFor="name" className="field-label">
-                    Your name <span className="font-normal text-muted">(optional)</span>
-                  </label>
-                  <input
-                    id="name"
-                    autoComplete="name"
-                    placeholder="e.g. Aisha Rahman"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="field"
-                    maxLength={80}
-                  />
-                </div>
+
 
                 <fieldset>
                   <legend className="field-label">Notify me about</legend>
@@ -166,7 +178,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
               </>
             )}
 
-            {error && !["prefs"].includes(error.field ?? "") && (
+            {error && !["prefs", "name"].includes(error.field ?? "") && (
               <p role="alert" className="rounded-2xl bg-rose/10 px-4 py-3 text-sm text-[#8a3b33]">{error.msg}</p>
             )}
 

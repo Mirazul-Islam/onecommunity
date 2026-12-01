@@ -1,5 +1,5 @@
 import "server-only";
-import { run } from "./db";
+import { logMessages, setSubscriberStatus, type MessageLog } from "./data";
 
 export type SendResult = { ok: true; id: string | null } | { ok: false; error: string; code?: number };
 
@@ -49,8 +49,8 @@ export async function broadcast(
   announcementId: number | null,
   concurrency = 8,
 ) {
-  let sent = 0;
-  let failed = 0;
+  const logs: MessageLog[] = [];
+  const optedOut: string[] = [];
   const queue = [...recipients];
 
   async function worker() {
@@ -58,21 +58,17 @@ export async function broadcast(
       const r = queue.shift()!;
       const result = await sendSms(r.phone, body);
       if (result.ok) {
-        sent++;
-        await run(`INSERT INTO messages (announcement_id, phone, status, provider_id) VALUES (?, ?, 'sent', ?)`, [
-          announcementId, r.phone, result.id,
-        ]);
+        logs.push({ announcement_id: announcementId, phone: r.phone, status: "sent", provider_id: result.id });
       } else {
-        failed++;
-        await run(`INSERT INTO messages (announcement_id, phone, status, error) VALUES (?, ?, 'failed', ?)`, [
-          announcementId, r.phone, result.error,
-        ]);
-        if (result.code && PERMANENT_FAILURES.has(result.code)) {
-          await run(`UPDATE subscribers SET status='unsubscribed', updated_at=datetime('now') WHERE phone=?`, [r.phone]);
-        }
+        logs.push({ announcement_id: announcementId, phone: r.phone, status: "failed", error: result.error });
+        if (result.code && PERMANENT_FAILURES.has(result.code)) optedOut.push(r.phone);
       }
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
-  return { sent, failed };
+
+  await logMessages(logs).catch((err) => console.error("[sms] could not save delivery log:", err));
+  await Promise.all(optedOut.map((phone) => setSubscriberStatus(phone, "unsubscribed").catch(() => {})));
+  const sent = logs.filter((l) => l.status === "sent").length;
+  return { sent, failed: logs.length - sent };
 }

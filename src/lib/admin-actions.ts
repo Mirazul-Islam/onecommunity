@@ -3,11 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { checkPassword, createSession, destroySession, requireAdmin } from "./auth";
-import { query, run } from "./db";
 import { broadcast } from "./sms";
 import { clientIp, rateLimit } from "./security";
 import { defaultSms, renderSms, type AnnouncementType } from "./announcements";
-import { getAnnouncement } from "./data";
+import {
+  deleteAnnouncementDoc, deleteSubscriber, getAnnouncement, insertAnnouncement, recipientPhones,
+  recordNotification, setAnnouncementStatusDoc, updateAnnouncementDoc,
+} from "./data";
 
 /* ───────── auth ───────── */
 
@@ -46,25 +48,17 @@ function readForm(formData: FormData) {
   return { type, ...values, sms_body };
 }
 
-async function recipientsFor(type: AnnouncementType) {
-  const col = type === "janazah" ? "notify_janazah" : "notify_sick";
-  return query<{ phone: string }>(`SELECT phone FROM subscribers WHERE status = 'active' AND ${col} = 1`);
-}
-
 export async function recipientCount(type: AnnouncementType) {
   await requireAdmin();
-  return (await recipientsFor(type)).length;
+  return (await recipientPhones(type)).length;
 }
 
 async function notify(id: number) {
   const a = await getAnnouncement(id);
   if (!a) return { sent: 0, failed: 0 };
   const body = renderSms(a.sms_body || defaultSms(a), a.id);
-  const result = await broadcast(await recipientsFor(a.type), body, a.id);
-  await run(
-    `UPDATE announcements SET notified_at = datetime('now'), sent_count = sent_count + ?, failed_count = failed_count + ? WHERE id = ?`,
-    [result.sent, result.failed, id],
-  );
+  const result = await broadcast(await recipientPhones(a.type), body, a.id);
+  await recordNotification(id, result.sent, result.failed);
   return result;
 }
 
@@ -73,14 +67,10 @@ export async function createAnnouncement(formData: FormData) {
   const a = readForm(formData);
   if (!a.person_name) throw new Error("Name is required");
 
-  const { lastId } = await run(
-    `INSERT INTO announcements (type, person_name, subtitle, event_at, event_note, location, location_detail,
-       secondary_location, details, contact, sms_body)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [a.type, a.person_name, a.subtitle, a.event_at, a.event_note, a.location, a.location_detail,
-     a.secondary_location, a.details, a.contact, a.sms_body],
-  );
-  const id = lastId!;
+  const { type, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body } = a;
+  const id = await insertAnnouncement({
+    type, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body,
+  });
   let qs = "?created=1";
   if (formData.get("send") === "on") {
     const r = await notify(id);
@@ -94,12 +84,7 @@ export async function updateAnnouncement(id: number, formData: FormData) {
   await requireAdmin();
   const a = readForm(formData);
   if (!a.person_name) throw new Error("Name is required");
-  await run(
-    `UPDATE announcements SET type=?, person_name=?, subtitle=?, event_at=?, event_note=?, location=?, location_detail=?,
-       secondary_location=?, details=?, contact=?, sms_body=?, updated_at=datetime('now') WHERE id=?`,
-    [a.type, a.person_name, a.subtitle, a.event_at, a.event_note, a.location, a.location_detail,
-     a.secondary_location, a.details, a.contact, a.sms_body, id],
-  );
+  await updateAnnouncementDoc(id, { ...a, person_name: a.person_name });
   let qs = "?saved=1";
   if (formData.get("send") === "on") {
     const r = await notify(id);
@@ -111,22 +96,21 @@ export async function updateAnnouncement(id: number, formData: FormData) {
 
 export async function setAnnouncementStatus(id: number, status: "active" | "archived") {
   await requireAdmin();
-  await run(`UPDATE announcements SET status = ?, updated_at = datetime('now') WHERE id = ?`, [status, id]);
+  await setAnnouncementStatusDoc(id, status);
   revalidatePath("/", "layout");
 }
 
 export async function deleteAnnouncement(id: number) {
   await requireAdmin();
-  await run(`DELETE FROM messages WHERE announcement_id = ?`, [id]);
-  await run(`DELETE FROM announcements WHERE id = ?`, [id]);
+  await deleteAnnouncementDoc(id);
   revalidatePath("/", "layout");
   redirect("/admin");
 }
 
 /* ───────── subscribers ───────── */
 
-export async function removeSubscriber(id: number) {
+export async function removeSubscriber(phone: string) {
   await requireAdmin();
-  await run(`DELETE FROM subscribers WHERE id = ?`, [id]);
+  await deleteSubscriber(phone);
   revalidatePath("/admin/subscribers");
 }

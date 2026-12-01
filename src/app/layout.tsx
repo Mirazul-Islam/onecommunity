@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { AlertsCta } from "@/components/alerts-cta";
 import { site } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader siteName={site.name} />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
+        <AlertsCta />
       </body>
     </html>
   );

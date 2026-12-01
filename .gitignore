@@ -7,3 +7,7 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 data/
+firestore-debug.log
+firebase-debug.log
+*-debug.log
+.firebase/

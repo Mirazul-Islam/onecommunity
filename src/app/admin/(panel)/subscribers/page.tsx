@@ -1,24 +1,21 @@
 import { Download, Search, Trash2 } from "lucide-react";
-import { query } from "@/lib/db";
 import { formatPhone, normalizePhone } from "@/lib/phone";
 import { removeSubscriber } from "@/lib/admin-actions";
-import { subscriberStats } from "@/lib/data";
+import { listSubscribers, subscriberStats } from "@/lib/data";
 import { timeAgo } from "@/lib/announcements";
 import { ConfirmButton } from "@/components/confirm-button";
-
-type Row = { id: number; phone: string; name: string | null; notify_janazah: number; notify_sick: number; status: string; created_at: string };
 
 export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
   const { q = "", status = "active" } = await searchParams;
   const term = q.trim();
-  const phoneTerm = normalizePhone(term) ?? term.replace(/\D/g, "");
-  const args: string[] = [status === "unsubscribed" ? "unsubscribed" : "active"];
-  let where = "status = ?";
-  if (term) {
-    where += " AND (name LIKE ? OR phone LIKE ?)";
-    args.push(`%${term}%`, `%${phoneTerm || term}%`);
-  }
-  const rows = await query<Row>(`SELECT * FROM subscribers WHERE ${where} ORDER BY created_at DESC LIMIT 500`, args);
+  const digits = term.replace(/\D/g, "");
+  const phoneTerm = (normalizePhone(term) ?? digits).replace(/^\+/, "");
+  const all = await listSubscribers(status === "unsubscribed" ? "unsubscribed" : "active");
+  const rows = term
+    ? all.filter(
+        (r) => (r.name ?? "").toLowerCase().includes(term.toLowerCase()) || (digits.length >= 3 && r.phone.includes(phoneTerm)),
+      )
+    : all;
   const stats = await subscriberStats();
 
   return (
@@ -65,18 +62,18 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
               </tr>
             )}
             {rows.map((r) => (
-              <tr key={r.id} className="hover:bg-sand/40">
+              <tr key={r.phone} className="hover:bg-sand/40">
                 <td className="px-5 py-3 font-medium">{r.name || <span className="text-muted">—</span>}</td>
                 <td className="px-5 py-3 font-mono">{formatPhone(r.phone)}</td>
                 <td className="px-5 py-3">
                   <span className="flex gap-1.5">
-                    {Number(r.notify_janazah) === 1 && <span className="rounded-full bg-pine px-2 py-0.5 text-xs text-gold-light">Janazah</span>}
-                    {Number(r.notify_sick) === 1 && <span className="rounded-full bg-[#f8e3d3] px-2 py-0.5 text-xs text-[#8a4a3b]">Sick</span>}
+                    {r.notify_janazah && <span className="rounded-full bg-pine px-2 py-0.5 text-xs text-gold-light">Janazah</span>}
+                    {r.notify_sick && <span className="rounded-full bg-[#f8e3d3] px-2 py-0.5 text-xs text-[#8a4a3b]">Sick</span>}
                   </span>
                 </td>
                 <td className="px-5 py-3 text-muted">{timeAgo(r.created_at)}</td>
                 <td className="px-5 py-3 text-right">
-                  <form action={removeSubscriber.bind(null, Number(r.id))}>
+                  <form action={removeSubscriber.bind(null, r.phone)}>
                     <ConfirmButton message={`Remove ${formatPhone(r.phone)} permanently?`} className="rounded-full p-2 text-muted hover:bg-rose/10 hover:text-[#8a3b33]">
                       <Trash2 className="size-4" />
                       <span className="sr-only">Remove</span>

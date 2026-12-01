@@ -2,7 +2,10 @@
 
 import crypto from "node:crypto";
 import { normalizePhone, maskPhone } from "./phone";
-import { query, queryOne, run } from "./db";
+import {
+  bumpVerificationAttempts, getSubscriber, getVerification, markVerificationUsed,
+  saveVerification, setSubscriberStatus, upsertSubscriber,
+} from "./data";
 import { sendSms, smsConfigured } from "./sms";
 import { clientIp, rateLimit, sha256 } from "./security";
 import { isProd, site } from "./config";
@@ -12,7 +15,7 @@ type Prefs = { name: string; janazah: boolean; sick: boolean };
 
 export type RequestCodeResult =
   | { ok: true; phone: string; masked: string; devCode?: string }
-  | { ok: false; error: string; field?: "phone" | "prefs" | "consent" };
+  | { ok: false; error: string; field?: "phone" | "name" | "prefs" | "consent" };
 
 export type VerifyResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -56,12 +59,14 @@ async function requestCodeInner(input: {
 
   let payload: Prefs | null = null;
   if (input.purpose === "subscribe") {
+    const name = (input.name || "").trim().replace(/\s+/g, " ");
+    if (name.length < 2) return { ok: false, field: "name", error: "Please enter your name." };
     if (!input.janazah && !input.sick) return { ok: false, field: "prefs", error: "Choose at least one type of alert." };
     if (!input.consent) return { ok: false, field: "consent", error: "Please agree to receive text alerts." };
-    payload = { name: (input.name || "").trim().slice(0, 80), janazah: !!input.janazah, sick: !!input.sick };
+    payload = { name: name.slice(0, 80), janazah: !!input.janazah, sick: !!input.sick };
   } else {
-    const existing = await queryOne(`SELECT id FROM subscribers WHERE phone = ? AND status = 'active'`, [phone]);
-    if (!existing) return { ok: false, field: "phone", error: "That number isn’t subscribed to alerts." };
+    const existing = await getSubscriber(phone);
+    if (existing?.status !== "active") return { ok: false, field: "phone", error: "That number isn’t subscribed to alerts." };
   }
 
   const ip = await clientIp();
@@ -70,11 +75,11 @@ async function requestCodeInner(input: {
   }
 
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
-  await run(`UPDATE verifications SET used = 1 WHERE phone = ? AND purpose = ? AND used = 0`, [phone, input.purpose]);
-  await run(
-    `INSERT INTO verifications (phone, purpose, code_hash, payload, expires_at) VALUES (?, ?, ?, ?, ?)`,
-    [phone, input.purpose, hashCode(phone, code), payload ? JSON.stringify(payload) : null, Date.now() + CODE_TTL_MS],
-  );
+  await saveVerification(phone, input.purpose, {
+    code_hash: hashCode(phone, code),
+    payload: payload ? JSON.stringify(payload) : null,
+    expires_at: Date.now() + CODE_TTL_MS,
+  });
 
   const sent = await sendSms(phone, `${code} is your ${site.name} verification code. It expires in 10 minutes.`);
   if (!sent.ok) return { ok: false, field: "phone", error: "We couldn’t send a text to that number. Please check it and try again." };
@@ -92,42 +97,24 @@ async function verifyCodeInner(input: { phone: string; code: string; purpose: Pu
   const code = (input.code || "").replace(/\D/g, "");
   if (!phone || code.length !== 6) return { ok: false, error: "Enter the 6-digit code we texted you." };
 
-  const v = await queryOne<{ id: number; code_hash: string; payload: string | null; attempts: number; expires_at: number }>(
-    `SELECT id, code_hash, payload, attempts, expires_at FROM verifications
-      WHERE phone = ? AND purpose = ? AND used = 0 ORDER BY id DESC LIMIT 1`,
-    [phone, input.purpose],
-  );
-  if (!v || Number(v.expires_at) < Date.now()) return { ok: false, error: "This code has expired. Please request a new one." };
+  const v = await getVerification(phone, input.purpose);
+  if (!v || v.used || v.expires_at < Date.now()) return { ok: false, error: "This code has expired. Please request a new one." };
   if (Number(v.attempts) >= MAX_ATTEMPTS) return { ok: false, error: "Too many incorrect attempts. Please request a new code." };
 
   if (hashCode(phone, code) !== v.code_hash) {
-    await run(`UPDATE verifications SET attempts = attempts + 1 WHERE id = ?`, [v.id]);
+    await bumpVerificationAttempts(phone, input.purpose);
     const left = MAX_ATTEMPTS - Number(v.attempts) - 1;
     return { ok: false, error: left > 0 ? `That code isn’t right. ${left} attempt${left === 1 ? "" : "s"} left.` : "Too many incorrect attempts. Please request a new code." };
   }
-  await run(`UPDATE verifications SET used = 1 WHERE id = ?`, [v.id]);
+  await markVerificationUsed(phone, input.purpose);
 
   if (input.purpose === "unsubscribe") {
-    await run(`UPDATE subscribers SET status = 'unsubscribed', updated_at = datetime('now') WHERE phone = ?`, [phone]);
+    await setSubscriberStatus(phone, "unsubscribed");
     return { ok: true, message: "You’ve been unsubscribed. You won’t receive any more alerts." };
   }
 
   const prefs = JSON.parse(v.payload || "{}") as Prefs;
-  const existing = await query<{ status: string }>(`SELECT status FROM subscribers WHERE phone = ?`, [phone]);
-  await run(
-    `INSERT INTO subscribers (phone, name, notify_janazah, notify_sick, status, consent_at)
-     VALUES (?, ?, ?, ?, 'active', datetime('now'))
-     ON CONFLICT(phone) DO UPDATE SET
-       name = COALESCE(NULLIF(excluded.name, ''), subscribers.name),
-       notify_janazah = excluded.notify_janazah,
-       notify_sick = excluded.notify_sick,
-       status = 'active',
-       consent_at = datetime('now'),
-       updated_at = datetime('now')`,
-    [phone, prefs.name || null, prefs.janazah ? 1 : 0, prefs.sick ? 1 : 0],
-  );
-
-  const wasActive = existing[0]?.status === "active";
+  const wasActive = await upsertSubscriber(phone, prefs);
   if (!wasActive) {
     const kinds = [prefs.janazah && "janazah", prefs.sick && "visiting-the-sick"].filter(Boolean).join(" & ");
     await sendSms(

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { run } from "@/lib/db";
+import { setSubscriberStatus } from "@/lib/data";
 import { normalizePhone } from "@/lib/phone";
 import { site } from "@/lib/config";
 
@@ -31,9 +31,9 @@ export async function POST(req: Request) {
   const word = (params.get("Body") || "").trim().toUpperCase();
   if (from) {
     if (STOP.has(word)) {
-      await run(`UPDATE subscribers SET status='unsubscribed', updated_at=datetime('now') WHERE phone=?`, [from]);
+      await setSubscriberStatus(from, "unsubscribed");
     } else if (START.has(word)) {
-      await run(`UPDATE subscribers SET status='active', updated_at=datetime('now') WHERE phone=?`, [from]);
+      await setSubscriberStatus(from, "active");
     }
   }
   // Empty TwiML: Twilio sends its own compliant STOP/START confirmations.
