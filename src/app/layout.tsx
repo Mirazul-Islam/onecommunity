@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(site.url),
     title: { default: `${t.siteName} — ${t.meta.title}`, template: `%s · ${t.siteName}` },
     description: t.meta.description,
-    icons: { icon: "/favicon.svg" },
+    icons: { icon: "/favicon.svg", apple: "/apple-icon" },
     openGraph: { siteName: t.siteName, type: "website", locale: lang === "ar" ? "ar" : "en_CA" },
     twitter: { card: "summary_large_image" },
   };

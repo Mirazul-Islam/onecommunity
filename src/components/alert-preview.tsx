@@ -32,7 +32,7 @@ function Notification({ site, now, title, body, className = "bg-white/92" }: { s
   return (
     <div className={`relative rounded-[1.2rem] p-3.5 text-ink shadow-lift ring-1 ring-white/60 backdrop-blur-xl ${className}`}>
       <div className="flex items-center gap-2 text-[11px] text-ink/75">
-        <span className="grid size-5 place-items-center rounded-md bg-pine text-gold-light">
+        <span className="grid size-5 place-items-center rounded-md bg-pine text-sand">
           <LogoMark className="size-3.5" />
         </span>
         <span className="font-semibold uppercase tracking-wider">{site}</span>
@@ -65,8 +65,8 @@ export function PhoneThread({ lang, className = "" }: { lang: Lang; className?: 
           </div>
           {/* conversation header */}
           <div className="flex flex-col items-center border-b border-linen/80 pb-3 pt-2">
-            <span className="grid size-11 place-items-center rounded-full bg-pine text-gold-light shadow-soft">
-              <LogoMark className="size-6" />
+            <span className="grid size-11 place-items-center rounded-full bg-pine text-sand shadow-soft">
+              <LogoMark className="size-7" />
             </span>
             <span className="mt-1.5 flex items-center gap-0.5 text-xs font-semibold">
               {t.siteName} <ChevronRight className="size-3 text-muted rtl:rotate-180" />

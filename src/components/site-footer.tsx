@@ -17,8 +17,8 @@ export async function SiteFooter() {
       <div className="container-x relative grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5 text-sand">
-            <span className="grid size-9 place-items-center rounded-xl bg-pine text-gold-light">
-              <LogoMark className="size-6" />
+            <span className="grid size-10 place-items-center rounded-xl bg-pine text-sand ring-1 ring-white/10">
+              <LogoMark className="size-7" />
             </span>
             <span className="font-display text-xl font-semibold">{t.siteName}</span>
           </div>

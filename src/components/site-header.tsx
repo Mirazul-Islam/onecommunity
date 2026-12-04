@@ -46,8 +46,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-linen/70 bg-sand/85 backdrop-blur-lg">
       <div className="container-x flex h-16 items-center justify-between gap-3">
         <Link href={l("/")} className="group flex min-w-0 items-center gap-2.5" aria-label={`${t.siteName} — ${t.common.home}`}>
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-pine text-gold-light shadow-soft transition group-hover:rotate-45">
-            <LogoMark className="size-6 transition group-hover:-rotate-45" />
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-pine text-sand shadow-soft transition group-hover:-translate-y-0.5 group-hover:shadow-lift">
+            <LogoMark className="size-[26px]" />
           </span>
           <span className="leading-tight max-[419px]:hidden">
             <span className="block whitespace-nowrap font-display text-base font-semibold sm:text-lg">{t.siteName}</span>

@@ -369,12 +369,18 @@ export function PhoneArt({ className, id = "phone" }: ArtProps) {
   );
 }
 
-export function LogoMark({ className }: { className?: string }) {
+/**
+ * The Halifax Muslim mark: two people shoulder to shoulder whose bodies form a mihrab arch,
+ * with a crescent in the doorway between them. Figures use currentColor; the crescent uses `accent`.
+ */
+export function LogoMark({ className, accent = "var(--color-gold-light)" }: { className?: string; accent?: string }) {
   return (
-    <svg viewBox="-24 -24 48 48" className={className} aria-hidden="true">
-      <path d="M-14,-14H14V14H-14Z" fill="none" stroke="currentColor" strokeWidth="2.4" />
-      <path d="M0,-19.8L19.8,0L0,19.8L-19.8,0Z" fill="none" stroke="currentColor" strokeWidth="2.4" />
-      <path d="M5,-8a9,9 0 1 0 0,16a7,7 0 1 1 0,-16z" fill="currentColor" />
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <circle cx="21.5" cy="11.5" r="6.6" fill="currentColor" />
+      <circle cx="42.5" cy="11.5" r="6.6" fill="currentColor" />
+      <path d="M4,62 C4,40.5 10,26.5 21.6,21.6 C25.6,20 29.4,20.8 32,23 C26.2,31 23.6,44 23.6,62 Z" fill="currentColor" />
+      <path d="M60,62 C60,40.5 54,26.5 42.4,21.6 C38.4,20 34.6,20.8 32,23 C37.8,31 40.4,44 40.4,62 Z" fill="currentColor" />
+      <path d="M36.6,47.6 a6.2,6.2 0 1 1 -1.5,-9.5 a5,5 0 1 0 1.5,9.5 Z" fill={accent} />
     </svg>
   );
 }

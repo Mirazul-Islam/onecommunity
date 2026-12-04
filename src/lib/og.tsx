@@ -31,24 +31,26 @@ export async function ogFonts() {
 
 export const siteHost = site.url.replace(/^https?:\/\//, "");
 
-/** The brand mark (square + diamond + crescent). */
-export function OgLogo({ size = 64 }: { size?: number }) {
+/** The brand mark on its pine tile (see components/art.tsx LogoMark). */
+export function OgLogo({ size = 64, square = false }: { size?: number; square?: boolean }) {
   return (
     <div
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.26,
+        borderRadius: square ? 0 : size * 0.26,
         background: C.pine,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <svg width={size * 0.7} height={size * 0.7} viewBox="-24 -24 48 48">
-        <path d="M-14,-14H14V14H-14Z" fill="none" stroke={C.goldLight} strokeWidth="2.4" />
-        <path d="M0,-19.8L19.8,0L0,19.8L-19.8,0Z" fill="none" stroke={C.goldLight} strokeWidth="2.4" />
-        <path d="M5,-8a9,9 0 1 0 0,16a7,7 0 1 1 0,-16z" fill={C.goldLight} />
+      <svg width={size * 0.72} height={size * 0.72} viewBox="0 0 64 64" style={{ marginTop: size * 0.02 }}>
+        <circle cx="21.5" cy="11.5" r="6.6" fill={C.sand} />
+        <circle cx="42.5" cy="11.5" r="6.6" fill={C.sand} />
+        <path d="M4,62 C4,40.5 10,26.5 21.6,21.6 C25.6,20 29.4,20.8 32,23 C26.2,31 23.6,44 23.6,62 Z" fill={C.sand} />
+        <path d="M60,62 C60,40.5 54,26.5 42.4,21.6 C38.4,20 34.6,20.8 32,23 C37.8,31 40.4,44 40.4,62 Z" fill={C.sand} />
+        <path d="M36.6,47.6 a6.2,6.2 0 1 1 -1.5,-9.5 a5,5 0 1 0 1.5,9.5 Z" fill={C.goldLight} />
       </svg>
     </div>
   );
