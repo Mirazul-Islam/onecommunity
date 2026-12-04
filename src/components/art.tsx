@@ -1,5 +1,7 @@
 /* Hand-drawn SVG illustrations used across the site. Pure SVG: crisp at any size, no image files. */
 
+import { LOGO_ARCHES, LOGO_ARCH_WIDTH, LOGO_GLASS, LOGO_LANTERN, LOGO_VIEWBOX } from "@/lib/logo";
+
 type ArtProps = { className?: string; id?: string };
 
 const STARS: [number, number, number][] = [
@@ -370,17 +372,20 @@ export function PhoneArt({ className, id = "phone" }: ArtProps) {
 }
 
 /**
- * The Halifax Muslim mark: two people shoulder to shoulder whose bodies form a mihrab arch,
- * with a crescent in the doorway between them. Figures use currentColor; the crescent uses `accent`.
+ * Brand mark: two interlocking mihrab arches (two households, one community) with a
+ * lantern hanging where they meet. Arches use currentColor; the lantern uses `accent`
+ * and its glass `glow`.
  */
-export function LogoMark({ className, accent = "var(--color-gold-light)" }: { className?: string; accent?: string }) {
+export function LogoMark({
+  className,
+  accent = "var(--color-gold-light)",
+  glow = "#fff6dc",
+}: { className?: string; accent?: string; glow?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <circle cx="21.5" cy="11.5" r="6.6" fill="currentColor" />
-      <circle cx="42.5" cy="11.5" r="6.6" fill="currentColor" />
-      <path d="M4,62 C4,40.5 10,26.5 21.6,21.6 C25.6,20 29.4,20.8 32,23 C26.2,31 23.6,44 23.6,62 Z" fill="currentColor" />
-      <path d="M60,62 C60,40.5 54,26.5 42.4,21.6 C38.4,20 34.6,20.8 32,23 C37.8,31 40.4,44 40.4,62 Z" fill="currentColor" />
-      <path d="M36.6,47.6 a6.2,6.2 0 1 1 -1.5,-9.5 a5,5 0 1 0 1.5,9.5 Z" fill={accent} />
+    <svg viewBox={LOGO_VIEWBOX} className={className} aria-hidden="true">
+      <path d={LOGO_ARCHES} fill="none" stroke="currentColor" strokeWidth={LOGO_ARCH_WIDTH} strokeLinejoin="round" />
+      <path d={LOGO_LANTERN} fill={accent} />
+      <path d={LOGO_GLASS} fill={glow} />
     </svg>
   );
 }

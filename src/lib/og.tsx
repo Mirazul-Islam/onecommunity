@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { site } from "./config";
+import { LOGO_ARCHES, LOGO_ARCH_WIDTH, LOGO_GLASS, LOGO_LANTERN, LOGO_VIEWBOX } from "./logo";
 
 /* Shared pieces for the link-preview images shown when the site is shared on WhatsApp, Facebook, etc. */
 
@@ -45,12 +46,10 @@ export function OgLogo({ size = 64, square = false }: { size?: number; square?: 
         justifyContent: "center",
       }}
     >
-      <svg width={size * 0.72} height={size * 0.72} viewBox="0 0 64 64" style={{ marginTop: size * 0.02 }}>
-        <circle cx="21.5" cy="11.5" r="6.6" fill={C.sand} />
-        <circle cx="42.5" cy="11.5" r="6.6" fill={C.sand} />
-        <path d="M4,62 C4,40.5 10,26.5 21.6,21.6 C25.6,20 29.4,20.8 32,23 C26.2,31 23.6,44 23.6,62 Z" fill={C.sand} />
-        <path d="M60,62 C60,40.5 54,26.5 42.4,21.6 C38.4,20 34.6,20.8 32,23 C37.8,31 40.4,44 40.4,62 Z" fill={C.sand} />
-        <path d="M36.6,47.6 a6.2,6.2 0 1 1 -1.5,-9.5 a5,5 0 1 0 1.5,9.5 Z" fill={C.goldLight} />
+      <svg width={size * 0.72} height={size * 0.72} viewBox={LOGO_VIEWBOX}>
+        <path d={LOGO_ARCHES} fill="none" stroke={C.sand} strokeWidth={LOGO_ARCH_WIDTH} strokeLinejoin="round" />
+        <path d={LOGO_LANTERN} fill={C.goldLight} />
+        <path d={LOGO_GLASS} fill="#fff6dc" />
       </svg>
     </div>
   );
