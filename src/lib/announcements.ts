@@ -1,4 +1,5 @@
 import { site } from "./config";
+import { intlLocale, type Lang } from "./i18n";
 
 export type AnnouncementType = "janazah" | "sick";
 
@@ -48,17 +49,17 @@ function parseLocal(value: string) {
 }
 
 /** Formats a stored local time ("2026-11-28T13:30") without shifting time zones. */
-export function formatEventDate(value: string | null, style: "long" | "short" = "long") {
+export function formatEventDate(value: string | null, style: "long" | "short" = "long", lang: Lang = "en") {
   if (!value) return null;
   const d = parseLocal(value);
   if (!d) return null;
-  const date = d.toLocaleDateString("en-CA", {
+  const date = d.toLocaleDateString(lang === "ar" ? intlLocale("ar") : "en-CA", {
     timeZone: "UTC",
     weekday: style === "long" ? "long" : "short",
     month: style === "long" ? "long" : "short",
     day: "numeric",
   });
-  const time = d.toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
+  const time = d.toLocaleTimeString(lang === "ar" ? intlLocale("ar") : "en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
   return { date, time, full: `${date} · ${time}` };
 }
 
@@ -77,25 +78,26 @@ export function nowLocal() {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
-/** ISO timestamp → friendly relative text. */
-export function timeAgo(iso: string) {
+/** ISO timestamp → friendly relative text ("5 min ago" / "منذ 5 دقائق"). */
+export function timeAgo(iso: string, lang: Lang = "en") {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "";
-  const diff = Math.max(0, Date.now() - then) / 1000;
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;
-  const days = Math.floor(diff / 86400);
-  if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`;
-  return new Date(then).toLocaleDateString("en-CA", { timeZone: site.timeZone, month: "short", day: "numeric", year: "numeric" });
+  const seconds = Math.round((then - Date.now()) / 1000);
+  const abs = Math.abs(seconds);
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(lang), { numeric: "auto", style: lang === "ar" ? "long" : "short" });
+  if (abs < 60) return rtf.format(0, "second");
+  if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
+  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), "hour");
+  if (abs < 7 * 86400) return rtf.format(Math.round(seconds / 86400), "day");
+  return new Date(then).toLocaleDateString(intlLocale(lang), { timeZone: site.timeZone, month: "short", day: "numeric", year: "numeric" });
 }
 
 export function mapsUrl(q: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
 
-export function announcementUrl(id: number) {
-  return `${site.url}/announcements/${id}`;
+export function announcementUrl(id: number, lang: Lang = "en") {
+  return `${site.url}${lang === "ar" ? "/ar" : ""}/announcements/${id}`;
 }
 
 type Draft = Pick<

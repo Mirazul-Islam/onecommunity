@@ -1,4 +1,5 @@
 import type { Narration } from "@/lib/content";
+import type { Lang } from "@/lib/i18n";
 
 const KIND_LABEL: Record<Narration["kind"], { en: string; ar: string }> = {
   quran: { en: "Qur’an", ar: "القرآن الكريم" },
@@ -8,15 +9,17 @@ const KIND_LABEL: Record<Narration["kind"], { en: string; ar: string }> = {
 
 /**
  * A Qur’an verse or hadith: the Arabic original (when we have it) above the English translation,
- * with the source in both languages.
+ * with the source in both languages. On the Arabic site only the original is shown.
  */
 export function NarrationCard({
   n,
   tone = "light",
   size = "md",
   className = "",
+  lang = "en",
 }: {
   n: Narration;
+  lang?: Lang;
   tone?: "light" | "dark" | "glass";
   size?: "md" | "lg";
   className?: string;
@@ -32,6 +35,26 @@ export function NarrationCard({
   const muted = dark || tone === "glass" ? "text-sand/60" : "text-muted";
   const isQuran = n.kind === "quran";
   const label = KIND_LABEL[n.kind];
+
+  if (lang === "ar" && n.arabic) {
+    return (
+      <figure className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 ${surface} ${className}`}>
+        <p className={`font-[family-name:var(--font-arabic)] text-sm font-semibold ${accent}`}>{label.ar}</p>
+        <blockquote
+          className={`arabic mt-3 ${size === "lg" ? "text-[1.8rem] sm:text-[2.2rem]" : "text-[1.5rem] sm:text-[1.75rem]"} ${
+            isQuran ? (dark || tone === "glass" ? "text-gold-light" : "text-pine") : ""
+          }`}
+          style={{ lineHeight: 2.05 }}
+        >
+          {n.arabic}
+        </blockquote>
+        <figcaption className={`mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm ${muted}`}>
+          <span className="font-[family-name:var(--font-arabic)] text-base">{n.sourceAr}</span>
+          <span dir="ltr" className="text-xs opacity-80">{n.source}</span>
+        </figcaption>
+      </figure>
+    );
+  }
 
   return (
     <figure className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 ${surface} ${className}`}>

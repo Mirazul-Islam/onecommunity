@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, HeartPulse, Loader2, Moon, Phone, ShieldCheck } from "lucide-react";
 import { requestCode, verifyCode } from "@/lib/verification";
+import { useI18n } from "./lang-provider";
 
 type Mode = "subscribe" | "unsubscribe";
 type Step = "details" | "code" | "done";
@@ -17,6 +18,8 @@ function formatAsYouType(value: string) {
 }
 
 export function PhoneFlow({ mode }: { mode: Mode }) {
+  const { lang, t, l } = useI18n();
+  const f = t.flow;
   const [step, setStep] = useState<Step>("details");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -34,7 +37,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
   function sendCode() {
     setError(null);
     start(async () => {
-      const res = await requestCode({ phone, purpose: mode, name, janazah, sick, consent });
+      const res = await requestCode({ phone, purpose: mode, name, janazah, sick, consent, lang });
       if (!res.ok) return setError({ msg: res.error, field: res.field });
       setMasked(res.masked);
       setDevCode(res.devCode);
@@ -47,14 +50,14 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
   function confirm(value = code) {
     setError(null);
     start(async () => {
-      const res = await verifyCode({ phone, code: value, purpose: mode });
+      const res = await verifyCode({ phone, code: value, purpose: mode, lang });
       if (!res.ok) return setError({ msg: res.error });
       setDoneMsg(res.message);
       setStep("done");
     });
   }
 
-  const steps = ["Your details", "Verify", "Done"];
+  const steps = f.steps;
   const stepIndex = step === "details" ? 0 : step === "code" ? 1 : 2;
 
   return (
@@ -75,7 +78,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
             >
               {i < stepIndex ? "✓" : i + 1}
             </span>
-            <span className="hidden sm:inline">{mode === "unsubscribe" && i === 0 ? "Your number" : label}</span>
+            <span className="hidden sm:inline">{mode === "unsubscribe" && i === 0 ? f.yourNumber : label}</span>
           </li>
         ))}
       </ol>
@@ -93,12 +96,12 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
             {mode === "subscribe" && (
               <div>
                 <label htmlFor="name" className="field-label">
-                  Your name <span className="text-rose" aria-hidden="true">*</span>
+                  {f.name} <span className="text-rose" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="name"
                   autoComplete="name"
-                  placeholder="e.g. Aisha Rahman"
+                  placeholder={f.namePlaceholder}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className={`field ${error?.field === "name" ? "border-rose ring-4 ring-rose/15" : ""}`}
@@ -115,9 +118,9 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
 
             <div>
               <label htmlFor="phone" className="field-label">
-                Mobile number <span className="text-rose" aria-hidden="true">*</span>
+                {f.phone} <span className="text-rose" aria-hidden="true">*</span>
               </label>
-              <div className="relative">
+              <div className="relative" dir="ltr">
                 <Phone className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
                 <input
                   id="phone"
@@ -125,6 +128,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
                   inputMode="tel"
                   autoComplete="tel"
                   placeholder="(902) 555-1234"
+                  dir="ltr"
                   value={phone}
                   onChange={(e) => setPhone(formatAsYouType(e.target.value))}
                   className={`field pl-12 text-lg tracking-wide ${error?.field === "phone" ? "border-rose ring-4 ring-rose/15" : ""}`}
@@ -133,7 +137,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
                   required
                 />
               </div>
-              <p id="phone-hint" className="hint">Canadian & US numbers. We’ll text you a code to confirm it’s yours.</p>
+              <p id="phone-hint" className="hint">{f.phoneHint}</p>
             </div>
 
             {mode === "subscribe" && (
@@ -141,22 +145,22 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
 
 
                 <fieldset>
-                  <legend className="field-label">Notify me about</legend>
+                  <legend className="field-label">{f.notifyAbout}</legend>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <PrefTile
                       checked={janazah}
                       onChange={setJanazah}
                       icon={<Moon className="size-5" />}
-                      title="Janazah"
-                      body="Funeral prayers & burials"
+                      title={f.janazah}
+                      body={f.janazahBody}
                       tone="pine"
                     />
                     <PrefTile
                       checked={sick}
                       onChange={setSick}
                       icon={<HeartPulse className="size-5" />}
-                      title="Visiting the sick"
-                      body="Members in hospital or ill at home"
+                      title={f.sick}
+                      body={f.sickBody}
                       tone="rose"
                     />
                   </div>
@@ -171,8 +175,9 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
                     className="mt-0.5 size-5 shrink-0 accent-emerald"
                   />
                   <span className="text-ink/80">
-                    I agree to receive community text alerts. Messages are only sent when there’s news; message & data
-                    rates may apply. Reply <strong>STOP</strong> at any time to unsubscribe.
+                    {f.consentBefore}
+                    <strong dir="ltr">STOP</strong>
+                    {f.consentAfter}
                   </span>
                 </label>
               </>
@@ -184,15 +189,15 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
 
             <button type="submit" disabled={pending} className="btn-primary w-full py-4 text-base">
               {pending ? <Loader2 className="size-5 animate-spin" /> : <ShieldCheck className="size-5" />}
-              {pending ? "Sending code…" : "Text me a verification code"}
+              {pending ? f.sending : f.sendCode}
             </button>
             {mode === "subscribe" ? (
               <p className="text-center text-xs text-muted">
-                Already subscribed? Submitting again updates your preferences.{" "}
-                <Link href="/unsubscribe" className="underline hover:text-ink">Unsubscribe</Link>
+                {f.alreadySubscribed}{" "}
+                <Link href={l("/unsubscribe")} className="underline hover:text-ink">{f.unsubscribeLink}</Link>
               </p>
             ) : (
-              <p className="text-center text-xs text-muted">Tip: you can also reply STOP to any alert text.</p>
+              <p className="text-center text-xs text-muted">{f.tipStop}</p>
             )}
           </form>
         )}
@@ -209,14 +214,15 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
               <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-mint text-emerald">
                 <ShieldCheck className="size-7" />
               </span>
-              <h2 className="mt-4 text-2xl font-medium">Check your messages</h2>
+              <h2 className="mt-4 text-2xl font-medium">{f.checkMessages}</h2>
               <p className="mt-1 text-muted">
-                We sent a 6-digit code to <strong className="text-ink">{masked}</strong>
+                {f.sentTo} <strong dir="ltr" className="inline-block text-ink">{masked}</strong>
               </p>
             </div>
             <input
               ref={codeRef}
-              aria-label="Verification code"
+              aria-label={f.codeLabel}
+              dir="ltr"
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
@@ -232,22 +238,22 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
             />
             {devCode && (
               <p className="rounded-2xl border border-dashed border-gold/60 bg-gold/10 px-4 py-2.5 text-center text-xs text-ink/70">
-                Dev mode (SMS not configured) — your code is <strong className="font-mono text-ink">{devCode}</strong>
+                {f.devMode} <strong className="font-mono text-ink">{devCode}</strong>
               </p>
             )}
             {error && (
               <p role="alert" className="rounded-2xl bg-rose/10 px-4 py-3 text-sm text-[#8a3b33]">{error.msg}</p>
             )}
             <button type="submit" disabled={pending || code.length !== 6} className="btn-primary w-full py-4 text-base">
-              {pending ? <Loader2 className="size-5 animate-spin" /> : <ArrowRight className="size-5" />}
-              {mode === "subscribe" ? "Confirm & subscribe" : "Confirm & unsubscribe"}
+              {pending ? <Loader2 className="size-5 animate-spin" /> : <ArrowRight className="size-5 rtl:rotate-180" />}
+              {mode === "subscribe" ? f.confirmSubscribe : f.confirmUnsubscribe}
             </button>
             <div className="flex items-center justify-between text-sm">
               <button type="button" onClick={() => { setStep("details"); setError(null); }} className="inline-flex items-center gap-1 text-muted hover:text-ink">
-                <ArrowLeft className="size-4" /> Change number
+                <ArrowLeft className="size-4 rtl:rotate-180" /> {f.changeNumber}
               </button>
               <button type="button" onClick={sendCode} disabled={pending} className="font-medium text-emerald hover:underline">
-                Resend code
+                {f.resend}
               </button>
             </div>
           </form>
@@ -259,18 +265,18 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
               <CheckCircle2 className="size-9" />
             </span>
             <h2 className="mt-5 text-3xl font-medium">
-              {mode === "subscribe" ? "JazakAllahu khayran!" : "You’re unsubscribed"}
+              {mode === "subscribe" ? f.doneSubscribe : f.doneUnsubscribe}
             </h2>
             <p className="mx-auto mt-2 max-w-sm text-muted">{doneMsg}</p>
-            {mode === "subscribe" && (
+            {mode === "subscribe" && lang === "en" && (
               <p lang="ar" className="arabic mt-6 text-2xl text-gold">جَزَاكَ اللَّهُ خَيْرًا</p>
             )}
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/" className="btn-ghost">Back home</Link>
+              <Link href={l("/")} className="btn-ghost">{t.common.backHome}</Link>
               {mode === "subscribe" ? (
-                <Link href="/guidance" className="btn-primary">Read the etiquette</Link>
+                <Link href={l("/guidance")} className="btn-primary">{f.readEtiquette}</Link>
               ) : (
-                <Link href="/subscribe" className="btn-primary">Changed your mind? Re-subscribe</Link>
+                <Link href={l("/subscribe")} className="btn-primary">{f.resubscribe}</Link>
               )}
             </div>
           </div>

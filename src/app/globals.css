@@ -3,6 +3,10 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource/amiri/400.css";
 @import "@fontsource/amiri/700.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -73,6 +77,20 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+  /* ── Arabic (right-to-left) ── */
+  html[dir="rtl"] {
+    --font-sans: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Amiri", "Fraunces Variable", ui-serif, serif;
+  }
+  /* Letter-spacing breaks joined Arabic letters; italics don't exist in Arabic script. */
+  html[dir="rtl"] :not([dir="ltr"]):not([dir="ltr"] *) { letter-spacing: normal !important; }
+  html[dir="rtl"] em, html[dir="rtl"] i { font-style: normal; }
+  html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .font-display {
+    line-height: 1.5 !important;
+    letter-spacing: normal;
+    font-weight: 700;
+  }
+  html[dir="rtl"] body { line-height: 1.75; }
   ::selection { background: var(--color-gold-light); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: 6px; }
 }

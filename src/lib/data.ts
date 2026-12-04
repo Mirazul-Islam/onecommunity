@@ -147,7 +147,7 @@ export async function getSubscriber(phone: string) {
 }
 
 /** Create or re-activate a subscriber. Returns whether they were already active. */
-export async function upsertSubscriber(phone: string, prefs: { name: string; janazah: boolean; sick: boolean }) {
+export async function upsertSubscriber(phone: string, prefs: { name: string; janazah: boolean; sick: boolean; lang?: "en" | "ar" }) {
   const ref = col.subscribers().doc(phone);
   return firestore().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -159,6 +159,7 @@ export async function upsertSubscriber(phone: string, prefs: { name: string; jan
         name: prefs.name || snap.data()?.name || null,
         notify_janazah: prefs.janazah,
         notify_sick: prefs.sick,
+        lang: prefs.lang || "en",
         status: "active",
         consent_at: now(),
         updated_at: now(),

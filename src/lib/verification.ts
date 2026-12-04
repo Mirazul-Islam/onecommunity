@@ -8,10 +8,12 @@ import {
 } from "./data";
 import { sendSms, smsConfigured } from "./sms";
 import { clientIp, rateLimit, sha256 } from "./security";
-import { isProd, site } from "./config";
+import { isProd } from "./config";
+import { isLang, type Lang } from "./i18n";
+import { getDict } from "./dictionaries";
 
 type Purpose = "subscribe" | "unsubscribe";
-type Prefs = { name: string; janazah: boolean; sick: boolean };
+type Prefs = { name: string; janazah: boolean; sick: boolean; lang?: Lang };
 
 export type RequestCodeResult =
   | { ok: true; phone: string; masked: string; devCode?: string }
@@ -26,14 +28,13 @@ function hashCode(phone: string, code: string) {
   return sha256(`${phone}:${code}:${process.env.SESSION_SECRET || "dev"}`);
 }
 
-const UNAVAILABLE = "Text alerts are temporarily unavailable. Please try again a little later.";
 
 export async function requestCode(input: Parameters<typeof requestCodeInner>[0]): Promise<RequestCodeResult> {
   try {
     return await requestCodeInner(input);
   } catch (err) {
     console.error("[subscribe] requestCode failed:", err);
-    return { ok: false, error: UNAVAILABLE };
+    return { ok: false, error: getDict(langOf(input.lang)).errors.unavailable };
   }
 }
 
@@ -42,7 +43,7 @@ export async function verifyCode(input: Parameters<typeof verifyCodeInner>[0]): 
     return await verifyCodeInner(input);
   } catch (err) {
     console.error("[subscribe] verifyCode failed:", err);
-    return { ok: false, error: UNAVAILABLE };
+    return { ok: false, error: getDict(langOf(input.lang)).errors.unavailable };
   }
 }
 
@@ -53,25 +54,29 @@ async function requestCodeInner(input: {
   janazah?: boolean;
   sick?: boolean;
   consent?: boolean;
+  lang?: string;
 }): Promise<RequestCodeResult> {
+  const lang = langOf(input.lang);
+  const { errors: e, sms } = getDict(lang);
+  const siteName = getDict(lang).siteName;
   const phone = normalizePhone(input.phone);
-  if (!phone) return { ok: false, field: "phone", error: "Please enter a valid phone number, e.g. (902) 555-1234." };
+  if (!phone) return { ok: false, field: "phone", error: e.invalidPhone };
 
   let payload: Prefs | null = null;
   if (input.purpose === "subscribe") {
     const name = (input.name || "").trim().replace(/\s+/g, " ");
-    if (name.length < 2) return { ok: false, field: "name", error: "Please enter your name." };
-    if (!input.janazah && !input.sick) return { ok: false, field: "prefs", error: "Choose at least one type of alert." };
-    if (!input.consent) return { ok: false, field: "consent", error: "Please agree to receive text alerts." };
-    payload = { name: name.slice(0, 80), janazah: !!input.janazah, sick: !!input.sick };
+    if (name.length < 2) return { ok: false, field: "name", error: e.nameRequired };
+    if (!input.janazah && !input.sick) return { ok: false, field: "prefs", error: e.prefsRequired };
+    if (!input.consent) return { ok: false, field: "consent", error: e.consentRequired };
+    payload = { name: name.slice(0, 80), janazah: !!input.janazah, sick: !!input.sick, lang };
   } else {
     const existing = await getSubscriber(phone);
-    if (existing?.status !== "active") return { ok: false, field: "phone", error: "That number isn’t subscribed to alerts." };
+    if (existing?.status !== "active") return { ok: false, field: "phone", error: e.notSubscribed };
   }
 
   const ip = await clientIp();
   if (!(await rateLimit(`code:phone:${phone}`, 3, 15 * 60)) || !(await rateLimit(`code:ip:${ip}`, 10, 60 * 60))) {
-    return { ok: false, error: "Too many codes requested. Please wait a few minutes and try again." };
+    return { ok: false, error: e.tooManyCodes };
   }
 
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
@@ -81,8 +86,8 @@ async function requestCodeInner(input: {
     expires_at: Date.now() + CODE_TTL_MS,
   });
 
-  const sent = await sendSms(phone, `${code} is your ${site.name} verification code. It expires in 10 minutes.`);
-  if (!sent.ok) return { ok: false, field: "phone", error: "We couldn’t send a text to that number. Please check it and try again." };
+  const sent = await sendSms(phone, sms.code(code, siteName));
+  if (!sent.ok) return { ok: false, field: "phone", error: e.sendFailed };
 
   return {
     ok: true,
@@ -92,38 +97,40 @@ async function requestCodeInner(input: {
   };
 }
 
-async function verifyCodeInner(input: { phone: string; code: string; purpose: Purpose }): Promise<VerifyResult> {
+async function verifyCodeInner(input: { phone: string; code: string; purpose: Purpose; lang?: string }): Promise<VerifyResult> {
+  const lang = langOf(input.lang);
+  const { errors: e } = getDict(lang);
   const phone = normalizePhone(input.phone);
   const code = (input.code || "").replace(/\D/g, "");
-  if (!phone || code.length !== 6) return { ok: false, error: "Enter the 6-digit code we texted you." };
+  if (!phone || code.length !== 6) return { ok: false, error: e.codeLength };
 
   const v = await getVerification(phone, input.purpose);
-  if (!v || v.used || v.expires_at < Date.now()) return { ok: false, error: "This code has expired. Please request a new one." };
-  if (Number(v.attempts) >= MAX_ATTEMPTS) return { ok: false, error: "Too many incorrect attempts. Please request a new code." };
+  if (!v || v.used || v.expires_at < Date.now()) return { ok: false, error: e.expired };
+  if (Number(v.attempts) >= MAX_ATTEMPTS) return { ok: false, error: e.tooManyAttempts };
 
   if (hashCode(phone, code) !== v.code_hash) {
     await bumpVerificationAttempts(phone, input.purpose);
     const left = MAX_ATTEMPTS - Number(v.attempts) - 1;
-    return { ok: false, error: left > 0 ? `That code isn’t right. ${left} attempt${left === 1 ? "" : "s"} left.` : "Too many incorrect attempts. Please request a new code." };
+    return { ok: false, error: left > 0 ? e.wrongCode(left) : e.tooManyAttempts };
   }
   await markVerificationUsed(phone, input.purpose);
 
   if (input.purpose === "unsubscribe") {
     await setSubscriberStatus(phone, "unsubscribed");
-    return { ok: true, message: "You’ve been unsubscribed. You won’t receive any more alerts." };
+    return { ok: true, message: e.unsubscribed };
   }
 
   const prefs = JSON.parse(v.payload || "{}") as Prefs;
-  const wasActive = await upsertSubscriber(phone, prefs);
+  const smsLang = langOf(prefs.lang);
+  const wasActive = await upsertSubscriber(phone, { ...prefs, lang: smsLang });
   if (!wasActive) {
-    const kinds = [prefs.janazah && "janazah", prefs.sick && "visiting-the-sick"].filter(Boolean).join(" & ");
-    await sendSms(
-      phone,
-      `Assalamu alaikum${prefs.name ? " " + prefs.name.split(" ")[0] : ""}! You're subscribed to ${site.name} ${kinds} alerts. JazakAllahu khayran for showing up for our community. Reply STOP to opt out.`,
-    );
+    const d = getDict(smsLang);
+    const kinds = [prefs.janazah && d.sms.janazah, prefs.sick && d.sms.sick].filter(Boolean).join(d.sms.and);
+    await sendSms(phone, d.sms.welcome(prefs.name ? prefs.name.split(" ")[0] : "", d.siteName, kinds));
   }
-  return {
-    ok: true,
-    message: wasActive ? "Your alert preferences have been updated." : "You’re subscribed. We’ve sent you a welcome text.",
-  };
+  return { ok: true, message: wasActive ? e.updated : e.subscribed };
+}
+
+function langOf(value: unknown): Lang {
+  return isLang(value) ? value : "en";
 }

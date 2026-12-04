@@ -34,6 +34,7 @@ You'll need Firebase settings (see **Firebase** below) or the Firestore emulator
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_NAME` | Name shown on the site and in texts (default “Halifax Muslim”). |
+| `NEXT_PUBLIC_SITE_NAME_AR` | Name on the Arabic site (default “مسلمو هاليفاكس”). |
 | `NEXT_PUBLIC_SITE_URL` | Public URL, used for links inside text messages. |
 | `ADMIN_PASSWORD` | Password for `/admin`. **Required in production.** |
 | `SESSION_SECRET` | Long random string for signing admin sessions (`openssl rand -hex 32`). **Required in production.** |
@@ -82,6 +83,14 @@ If Firebase isn't configured, public pages still load (with no announcements), t
 ## Tech
 
 Next.js (App Router, server actions), React, Tailwind CSS, Firebase Cloud Firestore (Admin SDK), Twilio REST API, PayPal Donate. All illustrations are hand-built SVG in `src/components/art.tsx`, so they’re crisp on every screen and need no image files.
+
+## Arabic version
+
+Every public page is also available in Arabic, right-to-left, under `/ar` (`/ar`, `/ar/donate`, `/ar/guidance`, …).
+`src/proxy.ts` rewrites `/ar/*` to the same pages and sets the language, so English URLs (including the links in SMS
+alerts) are unchanged. All interface text lives in `src/lib/dictionaries.ts`; the Arabic dictionary is typed against the
+English one, so a missing translation fails the build. Subscribers who sign up on the Arabic site get their verification
+and welcome texts in Arabic. The admin panel, and the alert texts admins write, stay in English.
 
 ## Content
 

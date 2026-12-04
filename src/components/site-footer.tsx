@@ -1,8 +1,14 @@
 import Link from "next/link";
+import { Languages } from "lucide-react";
 import { LogoMark } from "./art";
-import { site } from "@/lib/config";
+import { getI18n } from "@/lib/i18n-server";
+import { localePath } from "@/lib/i18n";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { lang, t } = await getI18n();
+  const l = (path: string) => localePath(lang, path);
+  const f = t.footer;
+
   return (
     <footer className="relative overflow-hidden bg-ink text-sand/80">
       <div className="pattern-bg absolute inset-0 opacity-60" style={{ backgroundImage: "url(/pattern-light.svg)" }} />
@@ -12,37 +18,41 @@ export function SiteFooter() {
             <span className="grid size-9 place-items-center rounded-xl bg-pine text-gold-light">
               <LogoMark className="size-6" />
             </span>
-            <span className="font-display text-xl font-semibold">{site.name}</span>
+            <span className="font-display text-xl font-semibold">{t.siteName}</span>
           </div>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed">
-            Helping the Muslims of {site.city} stand by one another — at the hospital bedside and at the janazah prayer.
+          <p className="mt-4 max-w-sm text-sm leading-relaxed">{f.blurb}</p>
+          <p className="arabic mt-5 text-start text-2xl text-gold-light" lang="ar">
+            ﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ﴾
           </p>
-          <p className="arabic mt-5 text-left text-2xl text-gold-light" lang="ar">
-            وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ
-          </p>
-          <p className="mt-1 text-xs text-sand/60">“Cooperate in righteousness and piety.” — Qur’an 5:2</p>
+          <p className="mt-1 text-xs text-sand/60">{f.verseMeaning}</p>
         </div>
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Community</h3>
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">{f.community}</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link className="hover:text-white" href="/announcements">Announcements</Link></li>
-            <li><Link className="hover:text-white" href="/guidance">Visiting the sick &amp; janazah</Link></li>
-            <li><Link className="hover:text-white" href="/donate">Donate</Link></li>
+            <li><Link className="hover:text-white" href={l("/announcements")}>{t.common.nav.announcements}</Link></li>
+            <li><Link className="hover:text-white" href={l("/guidance")}>{f.guidanceLink}</Link></li>
+            <li><Link className="hover:text-white" href={l("/donate")}>{t.common.donate}</Link></li>
           </ul>
         </div>
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Text alerts</h3>
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">{f.textAlerts}</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link className="hover:text-white" href="/subscribe">Subscribe or update</Link></li>
-            <li><Link className="hover:text-white" href="/unsubscribe">Unsubscribe</Link></li>
-            <li className="text-sand/60">Or reply STOP to any message.</li>
+            <li><Link className="hover:text-white" href={l("/subscribe")}>{f.subscribe}</Link></li>
+            <li><Link className="hover:text-white" href={l("/unsubscribe")}>{f.unsubscribe}</Link></li>
+            <li className="text-sand/60">{f.replyStop}</li>
           </ul>
         </div>
       </div>
       <div className="relative border-t border-white/10">
-        <div className="container-x flex flex-col gap-2 py-6 text-xs text-sand/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {site.name}. Built with love for our community.</p>
-          <Link href="/admin" className="hover:text-sand">Admin</Link>
+        <div className="container-x flex flex-col gap-3 py-6 text-xs text-sand/50 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {t.siteName}. {f.builtWith}</p>
+          <div className="flex items-center gap-5">
+            <a href={lang === "ar" ? "/" : "/ar"} hrefLang={lang === "ar" ? "en" : "ar"} className="inline-flex items-center gap-1.5 hover:text-sand">
+              <Languages className="size-3.5" />
+              <span lang={lang === "ar" ? "en" : "ar"}>{t.common.switchTo}</span>
+            </a>
+            <a href="/admin" className="hover:text-sand">{f.admin}</a>
+          </div>
         </div>
       </div>
     </footer>

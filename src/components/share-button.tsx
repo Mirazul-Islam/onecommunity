@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
+import { useI18n } from "./lang-provider";
 
 export function ShareButton({ title, text, url, className = "btn-ghost" }: { title: string; text: string; url: string; className?: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   async function share() {
     if (navigator.share) {
@@ -21,7 +23,7 @@ export function ShareButton({ title, text, url, className = "btn-ghost" }: { tit
   return (
     <button type="button" onClick={share} className={className}>
       {copied ? <Check className="size-4" /> : <Share2 className="size-4" />}
-      {copied ? "Link copied" : "Share"}
+      {copied ? t.detail.copied : t.detail.share}
     </button>
   );
 }
