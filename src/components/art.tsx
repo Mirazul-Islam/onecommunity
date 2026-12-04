@@ -392,3 +392,20 @@ export function Divider({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * A row of pointed arches, like a masjid arcade, used as the top edge of a coloured section.
+ * Place it directly above the section and give it that section's background colour as text colour.
+ */
+export function ArchEdge({ className = "", id = "arch-edge" }: { className?: string; id?: string }) {
+  return (
+    <svg className={`block h-5 w-full sm:h-7 ${className}`} aria-hidden="true" preserveAspectRatio="none">
+      <defs>
+        <pattern id={id} width="56" height="100%" patternUnits="userSpaceOnUse" viewBox="0 0 56 28" preserveAspectRatio="none">
+          <path d="M0,28 V20 C0,11 14,5 28,0 C42,5 56,11 56,20 V28 Z" fill="currentColor" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}

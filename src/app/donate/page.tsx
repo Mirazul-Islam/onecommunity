@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HandHeart, Moon, HeartPulse, Smartphone } from "lucide-react";
 import { DonateForm } from "@/components/donate-form";
-import { SeedArt, Divider } from "@/components/art";
+import { ArchEdge, SeedArt, Divider } from "@/components/art";
 import { paypal, site } from "@/lib/config";
 import { narration, sectionTitlesAr } from "@/lib/content";
 import { NarrationCard } from "@/components/narration-card";
@@ -78,6 +78,7 @@ export default async function DonatePage() {
         </div>
       </section>
 
+      <ArchEdge className="text-ink" id="arch-virtue" />
       <section className="relative overflow-hidden bg-ink text-sand">
         <div className="pattern-bg absolute inset-0" style={{ backgroundImage: "url(/pattern-light.svg)" }} />
         <div className="container-x relative py-16 sm:py-24">

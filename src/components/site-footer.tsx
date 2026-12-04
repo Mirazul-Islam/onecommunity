@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Languages } from "lucide-react";
-import { LogoMark } from "./art";
+import { ArchEdge, LogoMark } from "./art";
 import { getI18n } from "@/lib/i18n-server";
 import { localePath } from "@/lib/i18n";
 
@@ -10,6 +10,8 @@ export async function SiteFooter() {
   const f = t.footer;
 
   return (
+    <>
+    <ArchEdge className="text-ink" id="arch-footer" />
     <footer className="relative overflow-hidden bg-ink text-sand/80">
       <div className="pattern-bg absolute inset-0 opacity-60" style={{ backgroundImage: "url(/pattern-light.svg)" }} />
       <div className="container-x relative grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -56,5 +58,6 @@ export async function SiteFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

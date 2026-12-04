@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Bell, BellRing, Check, HeartHandshake, MessageSquareText, ShieldCheck, Users } from "lucide-react";
-import { HeroScene, JanazahArt, Lantern, PhoneArt, SeedArt, SickVisitArt, Divider } from "@/components/art";
+import { ArchEdge, HeroScene, JanazahArt, Lantern, SeedArt, SickVisitArt, Divider } from "@/components/art";
+import { AlertStack, PhoneThread } from "@/components/alert-preview";
+import { Reveal } from "@/components/reveal";
 import { AnnouncementCard } from "@/components/announcement-card";
 import { listAnnouncements, orFallback, subscriberStats } from "@/lib/data";
 import { narration, type Narration } from "@/lib/content";
@@ -66,7 +68,15 @@ export default async function HomePage() {
             </ul>
           </div>
         </div>
-        <HeroScene id="hero-sm" className="block h-64 w-full sm:h-80 lg:hidden rtl:-scale-x-100" />
+        <div className="pointer-events-none absolute end-[5%] top-[30%] hidden w-[300px] lg:block xl:end-[7%] xl:w-[320px]">
+          <AlertStack lang={lang} className="animate-float" />
+        </div>
+        <div className="relative lg:hidden">
+          <HeroScene id="hero-sm" className="block h-72 w-full sm:h-80 rtl:-scale-x-100" />
+          <div className="pointer-events-none absolute inset-x-4 top-4">
+            <AlertStack lang={lang} compact className="mx-auto max-w-[340px]" />
+          </div>
+        </div>
       </section>
 
       {/* ───────────── Live announcements ───────────── */}
@@ -119,6 +129,7 @@ export default async function HomePage() {
             <Divider className="mx-auto mt-6 w-48 text-gold" />
           </div>
 
+          <Reveal>
           <Pillar
             art={<SickVisitArt className="w-full drop-shadow-xl" />}
             eyebrow={h.sickEyebrow}
@@ -129,7 +140,9 @@ export default async function HomePage() {
             more={h.learnEtiquette}
             lang={lang}
           />
+          </Reveal>
 
+          <Reveal>
           <Pillar
             reverse
             art={<JanazahArt className="w-full drop-shadow-xl" />}
@@ -141,15 +154,17 @@ export default async function HomePage() {
             more={h.learnEtiquette}
             lang={lang}
           />
+          </Reveal>
         </div>
       </section>
 
       {/* ───────────── How it works ───────────── */}
-      <section className="container-x py-20 sm:py-28">
+      <section className="overflow-x-clip">
+        <div className="container-x py-20 sm:py-28">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
-          <div className="mx-auto w-full max-w-sm">
-            <PhoneArt className="w-full drop-shadow-xl" />
-          </div>
+          <Reveal className="order-last lg:order-none">
+            <PhoneThread lang={lang} />
+          </Reveal>
           <div>
             <span className="eyebrow">{h.howEyebrow}</span>
             <h2 className="mt-3 text-3xl font-medium sm:text-4xl">{h.howTitle}</h2>
@@ -182,9 +197,11 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+      </div>
       </section>
 
-      {/* ───────────── Quote band ───────────── */}
+            {/* ───────────── Quote band ───────────── */}
+      <ArchEdge className="text-pine" id="arch-quote" />
       <section className="relative overflow-hidden bg-pine text-sand">
         <div className="pattern-bg absolute inset-0" style={{ backgroundImage: "url(/pattern-light.svg)" }} />
         <div className="container-x relative py-20 text-center sm:py-24">
@@ -206,7 +223,7 @@ export default async function HomePage() {
 
       {/* ───────────── Donate CTA ───────────── */}
       <section className="container-x py-20 sm:py-28">
-        <div className="card relative overflow-hidden p-8 sm:p-12">
+        <Reveal className="card relative overflow-hidden p-8 sm:p-12">
           <div className="pattern-bg absolute inset-0 opacity-40" />
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
             <div>
@@ -229,7 +246,7 @@ export default async function HomePage() {
               <SeedArt className="w-full drop-shadow-xl" />
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

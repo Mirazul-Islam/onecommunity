@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.meta.description,
     icons: { icon: "/favicon.svg" },
     openGraph: { siteName: t.siteName, type: "website", locale: lang === "ar" ? "ar" : "en_CA" },
+    twitter: { card: "summary_large_image" },
   };
 }
 

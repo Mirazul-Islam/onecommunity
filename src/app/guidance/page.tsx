@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, HeartHandshake } from "lucide-react";
-import { Divider, JanazahArt, SickVisitArt } from "@/components/art";
+import { ArchEdge, Divider, JanazahArt, SickVisitArt } from "@/components/art";
+import { Reveal } from "@/components/reveal";
 import { getDuas, getJanazahSteps, getVisitingEtiquette, narrations, sectionTitlesAr, type Dua } from "@/lib/content";
 import { NarrationCard } from "@/components/narration-card";
 import { getI18n } from "@/lib/i18n-server";
@@ -80,6 +81,7 @@ export default async function GuidancePage() {
       </section>
 
       {/* janazah */}
+      <ArchEdge className="text-ink" id="arch-janazah" />
       <section id="janazah" className="relative scroll-mt-16 overflow-hidden bg-ink text-sand">
         <div className="pattern-bg absolute inset-0" style={{ backgroundImage: "url(/pattern-light.svg)" }} />
         <div className="container-x relative py-20 sm:py-28">
@@ -98,6 +100,7 @@ export default async function GuidancePage() {
 
               <h3 className="mt-14 text-2xl font-semibold">{g.howToPray}</h3>
               <p className="mt-2 text-sand/85">{g.howToPrayIntro}</p>
+              <Reveal>
               <ol className="mt-8 grid gap-4 sm:grid-cols-2">
                 {getJanazahSteps(lang).map((s, i) => (
                   <li key={s.title} className="relative rounded-3xl border border-white/10 bg-white/5 p-6">
@@ -109,6 +112,7 @@ export default async function GuidancePage() {
                   </li>
                 ))}
               </ol>
+              </Reveal>
 
               <h3 className="mt-14 text-2xl font-semibold">{g.tipsTitle}</h3>
               <ul className="mt-5 space-y-3 text-sand/80">
