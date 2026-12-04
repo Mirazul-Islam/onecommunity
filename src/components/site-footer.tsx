@@ -32,6 +32,7 @@ export async function SiteFooter() {
           <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">{f.community}</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link className="hover:text-white" href={l("/announcements")}>{t.common.nav.announcements}</Link></li>
+            <li><Link className="hover:text-white" href={l("/report")}>{f.reportLink}</Link></li>
             <li><Link className="hover:text-white" href={l("/guidance")}>{f.guidanceLink}</Link></li>
             <li><Link className="hover:text-white" href={l("/donate")}>{t.common.donate}</Link></li>
           </ul>

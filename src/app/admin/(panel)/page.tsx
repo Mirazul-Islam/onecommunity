@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { AlertTriangle, BellRing, HeartPulse, Moon, Send, Users } from "lucide-react";
-import { listAnnouncements, subscriberStats } from "@/lib/data";
+import { AlertTriangle, ArrowRight, BellRing, HeartPulse, Inbox, Moon, Send, Users } from "lucide-react";
+import { countPendingReports, listAnnouncements, orFallback, subscriberStats } from "@/lib/data";
 import { smsConfigured } from "@/lib/sms";
 import { formatEventDate, timeAgo } from "@/lib/announcements";
 import { TypeBadge } from "@/components/announcement-card";
 
 export default async function AdminDashboard() {
-  const [stats, announcements] = await Promise.all([subscriberStats(), listAnnouncements({ limit: 30 })]);
+  const [stats, announcements, pendingReports] = await Promise.all([
+    subscriberStats(),
+    listAnnouncements({ limit: 30 }),
+    orFallback(countPendingReports(), 0),
+  ]);
   const activeCount = announcements.filter((a) => a.status === "active").length;
 
   return (
@@ -24,6 +28,24 @@ export default async function AdminDashboard() {
             your Twilio credentials (see <code>.env.example</code>) to send real messages.
           </p>
         </div>
+      )}
+
+      {pendingReports > 0 && (
+        <Link
+          href="/admin/reports"
+          className="flex flex-wrap items-center gap-4 rounded-3xl border border-gold/50 bg-gold/10 p-5 transition hover:bg-gold/15"
+        >
+          <span className="grid size-12 place-items-center rounded-2xl bg-gold text-ink">
+            <Inbox className="size-6" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-lg font-semibold">
+              {pendingReports} report{pendingReports === 1 ? "" : "s"} from the community waiting for review
+            </span>
+            <span className="block text-sm text-ink/70">Check the details and publish, or dismiss.</span>
+          </span>
+          <span className="btn-gold py-2.5">Review <ArrowRight className="size-4" /></span>
+        </Link>
       )}
 
       {/* quick actions */}

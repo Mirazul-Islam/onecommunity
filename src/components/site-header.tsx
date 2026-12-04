@@ -21,6 +21,7 @@ export function SiteHeader() {
 
   const NAV = [
     { href: "/announcements", label: t.common.nav.announcements },
+    { href: "/report", label: t.common.nav.report },
     { href: "/guidance", label: t.common.nav.guidance },
     { href: "/donate", label: t.common.nav.donate },
   ];
@@ -49,7 +50,7 @@ export function SiteHeader() {
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-pine text-sand shadow-soft transition group-hover:-translate-y-0.5 group-hover:shadow-lift">
             <LogoMark className="size-[26px]" />
           </span>
-          <span className="leading-tight max-[419px]:hidden">
+          <span className="leading-tight max-[419px]:hidden md:max-lg:hidden">
             <span className="block whitespace-nowrap font-display text-base font-semibold sm:text-lg">{t.siteName}</span>
             <span className="hidden text-[11px] font-medium uppercase tracking-[0.2em] text-muted sm:block">{t.common.tagline}</span>
           </span>
@@ -62,7 +63,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={l(item.href)}
-                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition lg:px-4 ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition lg:px-4 ${
                   active ? "bg-pine/10 text-pine" : "text-ink/75 hover:bg-white hover:text-ink"
                 }`}
               >
@@ -73,9 +74,11 @@ export function SiteHeader() {
           <LangSwitch className="ms-1" />
           <Link
             href={l("/subscribe")}
-            className="btn-gold relative ms-3 whitespace-nowrap py-2.5 ps-4 pe-5 ring-4 ring-gold/20 hover:ring-gold/30"
+            className="btn-gold relative ms-2 whitespace-nowrap lg:ms-3 py-2.5 ps-4 pe-5 ring-4 ring-gold/20 hover:ring-gold/30"
           >
-            <BellRing className="size-4 animate-ring" /> {t.common.getFreeAlerts}
+            <BellRing className="size-4 animate-ring" />
+            <span className="lg:hidden">{t.common.getAlerts}</span>
+            <span className="max-lg:hidden">{t.common.getFreeAlerts}</span>
             <span className="absolute -end-1 -top-1 flex size-3" aria-hidden="true">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald opacity-60" />
               <span className="relative inline-flex size-3 rounded-full border-2 border-sand bg-emerald" />

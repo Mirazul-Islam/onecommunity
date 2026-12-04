@@ -11,6 +11,7 @@ import type { Announcement, AnnouncementType } from "./announcements";
  *   verifications/{purpose_phone}  pending one-time codes
  *   rate_limits/{key}         recent attempts, for throttling
  *   meta/counters             running counter for announcement ids
+ *   reports/{auto}            news sent in by the public, waiting for an admin to approve
  */
 
 const col = {
@@ -20,6 +21,7 @@ const col = {
   verifications: () => firestore().collection("verifications"),
   rateLimits: () => firestore().collection("rate_limits"),
   counters: () => firestore().collection("meta").doc("counters"),
+  reports: () => firestore().collection("reports"),
 };
 
 const now = () => new Date().toISOString();
@@ -113,6 +115,80 @@ export async function deleteAnnouncementDoc(id: number) {
     await batch.commit();
   }
   await col.announcements().doc(String(id)).delete();
+}
+
+/* ───────────────────────── reports (sent in by the public) ───────────────────────── */
+
+export type ReportStatus = "pending" | "approved" | "dismissed";
+
+export type ReportInput = Omit<AnnouncementInput, "sms_body"> & {
+  submitter_name: string;
+  submitter_phone: string;
+  submitter_relation: string | null;
+  note: string | null;
+  lang: "en" | "ar";
+};
+
+export type Report = ReportInput & {
+  id: string;
+  status: ReportStatus;
+  announcement_id: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+function toReport(id: string, d: FirebaseFirestore.DocumentData): Report {
+  return {
+    id,
+    type: d.type === "sick" ? "sick" : "janazah",
+    person_name: d.person_name ?? "",
+    subtitle: d.subtitle ?? null,
+    event_at: d.event_at ?? null,
+    event_note: d.event_note ?? null,
+    location: d.location ?? null,
+    location_detail: d.location_detail ?? null,
+    secondary_location: d.secondary_location ?? null,
+    details: d.details ?? null,
+    contact: d.contact ?? null,
+    submitter_name: d.submitter_name ?? "",
+    submitter_phone: d.submitter_phone ?? "",
+    submitter_relation: d.submitter_relation ?? null,
+    note: d.note ?? null,
+    lang: d.lang === "ar" ? "ar" : "en",
+    status: d.status === "approved" || d.status === "dismissed" ? d.status : "pending",
+    announcement_id: d.announcement_id ?? null,
+    created_at: d.created_at,
+    updated_at: d.updated_at,
+  };
+}
+
+export async function insertReport(input: ReportInput) {
+  const ref = await col.reports().add({ ...input, status: "pending", announcement_id: null, created_at: now(), updated_at: now() });
+  return ref.id;
+}
+
+export async function getReport(id: string) {
+  if (!/^[A-Za-z0-9]{1,40}$/.test(id)) return null;
+  const snap = await col.reports().doc(id).get();
+  return snap.exists ? toReport(snap.id, snap.data()!) : null;
+}
+
+export async function listReports(limit = 100) {
+  const snap = await col.reports().orderBy("created_at", "desc").limit(limit).get();
+  return snap.docs.map((d) => toReport(d.id, d.data()));
+}
+
+export async function countPendingReports() {
+  const snap = await col.reports().where("status", "==", "pending").count().get();
+  return snap.data().count;
+}
+
+export async function setReportStatusDoc(id: string, status: ReportStatus, announcementId: number | null = null) {
+  await col.reports().doc(id).update({ status, announcement_id: announcementId, updated_at: now() });
+}
+
+export async function deleteReportDoc(id: string) {
+  await col.reports().doc(id).delete();
 }
 
 /* ───────────────────────── subscribers ───────────────────────── */

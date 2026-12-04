@@ -7,7 +7,7 @@ import { BellRing, X } from "lucide-react";
 import { useI18n } from "./lang-provider";
 import { splitLocale } from "@/lib/i18n";
 
-const HIDDEN_ON = ["/subscribe", "/unsubscribe", "/admin", "/donate/thank-you"];
+const HIDDEN_ON = ["/subscribe", "/unsubscribe", "/admin", "/donate/thank-you", "/report"];
 const DISMISS_KEY = "hm-alerts-cta-dismissed";
 
 /** Floating “Get alerts” prompt: a bottom bar on phones, a card in the corner on larger screens. */

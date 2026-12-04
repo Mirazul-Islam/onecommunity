@@ -7,8 +7,8 @@ import { broadcast } from "./sms";
 import { clientIp, rateLimit } from "./security";
 import { defaultSms, renderSms, type AnnouncementType } from "./announcements";
 import {
-  deleteAnnouncementDoc, deleteSubscriber, getAnnouncement, insertAnnouncement, recipientPhones,
-  recordNotification, setAnnouncementStatusDoc, updateAnnouncementDoc,
+  deleteAnnouncementDoc, deleteReportDoc, deleteSubscriber, getAnnouncement, getReport, insertAnnouncement, recipientPhones,
+  recordNotification, setAnnouncementStatusDoc, setReportStatusDoc, updateAnnouncementDoc,
 } from "./data";
 
 /* ───────── auth ───────── */
@@ -62,11 +62,10 @@ async function notify(id: number) {
   return result;
 }
 
-export async function createAnnouncement(formData: FormData) {
-  await requireAdmin();
+/** Save a new announcement from the admin form and (optionally) text subscribers. Returns the new id and a status query string. */
+async function publishFromForm(formData: FormData) {
   const a = readForm(formData);
   if (!a.person_name) throw new Error("Name is required");
-
   const { type, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body } = a;
   const id = await insertAnnouncement({
     type, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body,
@@ -76,6 +75,12 @@ export async function createAnnouncement(formData: FormData) {
     const r = await notify(id);
     qs = `?sent=${r.sent}&failed=${r.failed}`;
   }
+  return { id, qs };
+}
+
+export async function createAnnouncement(formData: FormData) {
+  await requireAdmin();
+  const { id, qs } = await publishFromForm(formData);
   revalidatePath("/", "layout");
   redirect(`/admin/announcements/${id}${qs}`);
 }
@@ -105,6 +110,32 @@ export async function deleteAnnouncement(id: number) {
   await deleteAnnouncementDoc(id);
   revalidatePath("/", "layout");
   redirect("/admin");
+}
+
+/* ───────── reports sent in by the public ───────── */
+
+export async function approveReport(reportId: string, formData: FormData) {
+  await requireAdmin();
+  const report = await getReport(reportId);
+  if (!report) throw new Error("Report not found");
+  if (report.status === "approved" && report.announcement_id) redirect(`/admin/announcements/${report.announcement_id}`);
+  const { id, qs } = await publishFromForm(formData);
+  await setReportStatusDoc(reportId, "approved", id);
+  revalidatePath("/", "layout");
+  redirect(`/admin/announcements/${id}${qs}&from=report`);
+}
+
+export async function setReportStatus(reportId: string, status: "pending" | "dismissed") {
+  await requireAdmin();
+  await setReportStatusDoc(reportId, status);
+  revalidatePath("/admin", "layout");
+}
+
+export async function deleteReport(reportId: string) {
+  await requireAdmin();
+  await deleteReportDoc(reportId);
+  revalidatePath("/admin", "layout");
+  redirect("/admin/reports");
 }
 
 /* ───────── subscribers ───────── */

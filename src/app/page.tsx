@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Bell, BellRing, Check, HeartHandshake, MessageSquareText, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Bell, BellRing, Check, HeartHandshake, MessageSquarePlus, MessageSquareText, ShieldCheck, Users } from "lucide-react";
 import { ArchEdge, HeroScene, JanazahArt, Lantern, SeedArt, SickVisitArt, Divider } from "@/components/art";
 import { AlertStack, PhoneThread } from "@/components/alert-preview";
 import { Reveal } from "@/components/reveal";
@@ -116,6 +116,22 @@ export default async function HomePage() {
               </Link>
             </div>
           )}
+
+          <Link
+            href={l("/report")}
+            className="group mt-8 flex flex-col gap-4 rounded-3xl border border-linen bg-white/70 p-5 transition hover:border-ink/20 hover:bg-white hover:shadow-soft sm:flex-row sm:items-center sm:p-6"
+          >
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-parchment text-gold-deep">
+              <MessageSquarePlus className="size-6" />
+            </span>
+            <span className="flex-1">
+              <span className="block text-lg font-semibold">{t.report.cta.title}</span>
+              <span className="block text-sm text-muted">{t.report.cta.body}</span>
+            </span>
+            <span className="btn-ghost shrink-0 self-start sm:self-auto">
+              {t.report.cta.button} <ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+            </span>
+          </Link>
         </div>
       </section>
 

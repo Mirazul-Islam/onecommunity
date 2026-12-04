@@ -12,7 +12,7 @@ export default async function EditAnnouncementPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ sent?: string; failed?: string; created?: string; saved?: string }>;
+  searchParams: Promise<{ sent?: string; failed?: string; created?: string; saved?: string; from?: string }>;
 }) {
   const id = Number((await params).id);
   const sp = await searchParams;
@@ -33,14 +33,14 @@ export default async function EditAnnouncementPage({
         <div className={`mt-4 flex items-center gap-3 rounded-2xl p-4 ${Number(sp.failed) ? "bg-gold/15" : "bg-mint"}`}>
           <CheckCircle2 className="size-5 text-emerald" />
           <p className="text-sm">
-            <strong>Published.</strong> Texted {sp.sent} subscriber{sp.sent === "1" ? "" : "s"}
+            <strong>{sp.from === "report" ? "Report approved and published." : "Published."}</strong> Texted {sp.sent} subscriber{sp.sent === "1" ? "" : "s"}
             {Number(sp.failed) ? `, ${sp.failed} failed (invalid or opted-out numbers).` : "."}
           </p>
         </div>
       )}
       {(sp.created || sp.saved) && (
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-mint p-4 text-sm">
-          <CheckCircle2 className="size-5 text-emerald" /> {sp.created ? "Published to the website (no texts sent)." : "Changes saved."}
+          <CheckCircle2 className="size-5 text-emerald" /> {sp.created ? `${sp.from === "report" ? "Report approved. " : ""}Published to the website (no texts sent).` : "Changes saved."}
         </div>
       )}
 

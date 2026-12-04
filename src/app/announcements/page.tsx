@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell, MessageSquarePlus } from "lucide-react";
 import { AnnouncementCard } from "@/components/announcement-card";
 import { listAnnouncements, orFallback } from "@/lib/data";
 import { getI18n } from "@/lib/i18n-server";
@@ -36,9 +36,14 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           <span className="eyebrow text-gold-light">{p.eyebrow}</span>
           <h1 className="mt-3 max-w-2xl text-4xl font-medium leading-tight sm:text-5xl">{p.title}</h1>
           <p className="mt-4 max-w-xl text-lg text-sand/75">{p.body}</p>
-          <Link href={l("/subscribe")} className="btn-gold mt-8">
-            <Bell className="size-4" /> {p.cta}
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={l("/subscribe")} className="btn-gold">
+              <Bell className="size-4" /> {p.cta}
+            </Link>
+            <Link href={l("/report")} className="btn-light">
+              <MessageSquarePlus className="size-4" /> {t.report.cta.button}
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -8,6 +8,7 @@ A website where community members subscribe with their phone number to receive a
 - **Home** — illustrated Halifax harbour hero, live announcements, the virtues of visiting the sick and janazah (with authentic hadith), how-it-works, donate call-to-action.
 - **Text alerts** (`/subscribe`) — phone number + one-time SMS code verification, choose janazah alerts, sick-visit alerts, or both. Consent checkbox (CASL-friendly). `/unsubscribe` works the same way, and replying **STOP** to any text also works.
 - **Announcements** (`/announcements`, `/announcements/[id]`) — every text links to a page with the time, masjid/hospital, burial place, “Get directions”, “Add to calendar” (.ics), share button and the relevant du‘as.
+- **Let us know** (`/report`) — anyone can tell the admins about a janazah or someone who is sick: the details they know, plus their own name and phone (seen only by admins) and a confirmation that the family is okay with it being shared. Nothing is published until an admin approves it.
 - **Why it matters** (`/guidance`) — hadith on visiting the sick and janazah, visiting etiquette, du‘as with Arabic/transliteration/meaning, step-by-step guide to praying janazah.
 - **Donate** (`/donate`) — choose a cause and amount, then check out securely on PayPal (PayPal account or debit/credit card).
 
@@ -15,6 +16,7 @@ A website where community members subscribe with their phone number to receive a
 - One click “Announce a janazah” / “Someone is sick”.
 - Form adapts to the type; **live SMS preview** with character/segment count; message text auto-generated and editable.
 - Publish to the website and text all matching subscribers in one step (with confirmation), resend, archive, delete.
+- **Reports** (`/admin/reports`) — news sent in from “Let us know”. Open one to see who sent it (with Call / Text buttons), then check the pre-filled announcement form and publish (optionally texting subscribers), or dismiss it. A badge in the admin menu shows how many are waiting, and `ADMIN_ALERT_PHONES` can text you when a new one arrives.
 - Subscriber list with search, removal and CSV export.
 
 ## Running locally
@@ -38,6 +40,7 @@ You'll need Firebase settings (see **Firebase** below) or the Firestore emulator
 | `NEXT_PUBLIC_SITE_URL` | Public URL, used for links inside text messages. |
 | `ADMIN_PASSWORD` | Password for `/admin`. **Required in production.** |
 | `SESSION_SECRET` | Long random string for signing admin sessions (`openssl rand -hex 32`). **Required in production.** |
+| `ADMIN_ALERT_PHONES` | Optional. Comma-separated phone numbers that get a text when a new report arrives from “Let us know”. |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Firestore database access (from a Firebase service account key). |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio credentials for sending SMS. |
 | `TWILIO_MESSAGING_SERVICE_SID` *or* `TWILIO_FROM_NUMBER` | Sender. A Messaging Service is recommended for sending to many people. |
