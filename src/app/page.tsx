@@ -3,7 +3,8 @@ import { ArrowRight, Bell, BellRing, Check, HeartHandshake, MessageSquareText, S
 import { HeroScene, JanazahArt, Lantern, PhoneArt, SeedArt, SickVisitArt, Divider } from "@/components/art";
 import { AnnouncementCard } from "@/components/announcement-card";
 import { listAnnouncements, orFallback, subscriberStats } from "@/lib/data";
-import { narrations } from "@/lib/content";
+import { narration, type Narration } from "@/lib/content";
+import { NarrationCard } from "@/components/narration-card";
 import { site } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export default async function HomePage() {
     orFallback(listAnnouncements({ status: "active", limit: 6 }), []),
     orFallback(subscriberStats(), { total: 0, janazah: 0, sick: 0 }),
   ]);
-  const rights = narrations.find((n) => n.theme === "both")!;
+  const rights = narration("five-rights");
 
   return (
     <>
@@ -116,10 +117,10 @@ export default async function HomePage() {
           <Pillar
             art={<SickVisitArt className="w-full drop-shadow-xl" />}
             eyebrow="ʿIyādat al-marīḍ · Visiting the sick"
-            title="In the gardens of Paradise, until you return"
-            quote={narrations[0]}
+            title="Seventy thousand angels pray for the one who visits"
+            quote={narration("seventy-thousand-angels")}
             points={[
-              "Seventy thousand angels pray for the one who visits — morning until evening.",
+              "Whoever visits the sick remains in the harvest of Paradise until he returns.",
               "Allah says: “Had you visited him, you would have found Me with him.”",
               "A short visit, a call, or a du‘a can lift a heart through its hardest days.",
             ]}
@@ -131,7 +132,7 @@ export default async function HomePage() {
             art={<JanazahArt className="w-full drop-shadow-xl" />}
             eyebrow="Ṣalāt al-janāzah · The funeral prayer"
             title="Two qirats — each like a great mountain"
-            quote={narrations[3]}
+            quote={narration("two-qirats")}
             points={[
               "When forty believers pray over a Muslim, Allah accepts their intercession.",
               "Your presence comforts a grieving family more than words ever can.",
@@ -255,7 +256,7 @@ function Pillar({
   art: React.ReactNode;
   eyebrow: string;
   title: string;
-  quote: { text: string; source: string };
+  quote: Narration;
   points: string[];
   href: string;
   reverse?: boolean;
@@ -266,10 +267,7 @@ function Pillar({
       <div>
         <span className="eyebrow">{eyebrow}</span>
         <h3 className="mt-3 text-3xl font-medium leading-tight sm:text-4xl">{title}</h3>
-        <figure className="mt-6 rounded-3xl bg-white/80 p-6 shadow-soft">
-          <blockquote className="font-display text-lg leading-relaxed text-ink/90">“{quote.text}”</blockquote>
-          <figcaption className="mt-3 text-sm text-gold">{quote.source}</figcaption>
-        </figure>
+        <NarrationCard n={quote} className="mt-6" />
         <ul className="mt-6 space-y-3">
           {points.map((p) => (
             <li key={p} className="flex gap-3 text-ink/80">

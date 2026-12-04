@@ -3,6 +3,8 @@ import { HandHeart, Moon, HeartPulse, Smartphone } from "lucide-react";
 import { DonateForm } from "@/components/donate-form";
 import { SeedArt, Divider } from "@/components/art";
 import { paypal, site } from "@/lib/config";
+import { narration, sectionTitlesAr } from "@/lib/content";
+import { NarrationCard } from "@/components/narration-card";
 
 export const metadata: Metadata = {
   title: "Donate",
@@ -56,7 +58,7 @@ export default function DonatePage() {
             </ul>
           </div>
 
-          <div>
+          <div id="donate-form" className="scroll-mt-24">
             <DonateForm
               siteName={site.name}
               siteUrl={site.url}
@@ -64,6 +66,26 @@ export default function DonatePage() {
               business={paypal.business}
               currency={paypal.currency}
             />
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden bg-ink text-sand">
+        <div className="pattern-bg absolute inset-0" style={{ backgroundImage: "url(/pattern-light.svg)" }} />
+        <div className="container-x relative py-16 sm:py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="eyebrow text-gold-light">The virtue of giving</span>
+            <p lang="ar" dir="rtl" className="arabic mt-3 text-3xl text-gold-light sm:text-4xl">{sectionTitlesAr.charity}</p>
+            <h2 className="mt-2 text-3xl font-medium sm:text-4xl">Spending in the way of Allah</h2>
+            <Divider className="mx-auto mt-6 w-48 text-gold-light" />
+          </div>
+          <NarrationCard n={narration("quran-2-272")} tone="glass" size="lg" className="mx-auto mt-12 max-w-3xl" />
+          <div className="mx-auto mt-6 grid max-w-3xl gap-6 md:grid-cols-2">
+            <NarrationCard n={narration("half-a-date")} tone="glass" />
+            <NarrationCard n={narration("charity-does-not-decrease")} tone="glass" />
+          </div>
+          <div className="mt-12 text-center">
+            <a href="#donate-form" className="btn-gold px-6 py-3.5 text-base">Give now</a>
           </div>
         </div>
       </section>

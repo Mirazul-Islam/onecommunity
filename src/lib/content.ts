@@ -1,38 +1,125 @@
-export type Narration = { text: string; arabic?: string; source: string; theme: "sick" | "janazah" | "both" };
+export type Narration = {
+  id: string;
+  kind: "quran" | "hadith" | "qudsi";
+  theme: "sick" | "janazah" | "both" | "charity";
+  /** English translation (shown in quotation marks). */
+  text: string;
+  /** Original Arabic, exactly as it should appear. */
+  arabic?: string;
+  source: string;
+  sourceAr?: string;
+};
 
-/** Authentic narrations shown across the site. Keep sources accurate when editing. */
+/** Qur’an and authentic narrations shown across the site. Keep wording and sources accurate when editing. */
 export const narrations: Narration[] = [
+  // ── Visiting the sick · فضل زيارة المريض
   {
+    id: "quran-26-80",
+    kind: "quran",
+    theme: "sick",
+    arabic: "﴿وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ﴾",
+    text: "And when I am ill, it is He who cures me.",
+    source: "Qur’an 26:80 (Ash-Shu‘arā’)",
+    sourceAr: "[الشعراء: 80]",
+  },
+  {
+    id: "harvest-of-paradise",
+    kind: "hadith",
     theme: "sick",
     text: "Whoever visits a sick person remains in the harvest of Paradise until he returns.",
     source: "Sahih Muslim 2568",
   },
   {
+    id: "seventy-thousand-angels",
+    kind: "hadith",
     theme: "sick",
-    text: "No Muslim visits a sick Muslim in the morning except that seventy thousand angels pray for him until the evening; and if he visits him in the evening, seventy thousand angels pray for him until the morning, and he will have a garden in Paradise.",
+    arabic:
+      "«مَا مِنْ مُسْلِمٍ يَعُودُ مُسْلِمًا غُدْوَةً، إِلَّا صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُمْسِيَ، وَإِنْ عَادَهُ عَشِيَّةً إِلَّا صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُصْبِحَ، وَكَانَ لَهُ خَرِيفٌ فِي الْجَنَّةِ»",
+    text: "No Muslim visits a sick Muslim in the morning except that seventy thousand angels pray for him until the evening; and if he visits him in the evening, seventy thousand angels pray for him until the morning, and he will have a garden of ripe fruit in Paradise.",
     source: "Jami‘ at-Tirmidhi 969",
+    sourceAr: "رواه الترمذي",
   },
   {
+    id: "qudsi-i-was-sick",
+    kind: "qudsi",
     theme: "sick",
-    text: "Allah will say on the Day of Resurrection: “O son of Adam, I was sick and you did not visit Me.” He will say: “O Lord, how could I visit You when You are the Lord of the worlds?” He will say: “Did you not know that My servant so-and-so was sick and you did not visit him? Did you not know that had you visited him, you would have found Me with him?”",
+    arabic:
+      "«يقول الله عز وجل يوم القيامة: يا ابن آدم، مرضت فلم تَعُدْني. قال: يا رب، كيف أعودك وأنت رب العالمين؟ قال: أما علمت أن عبدي فلانًا مرض فلم تَعُدْهُ؟ أما علمت أنك لو عُدْتَهُ لوجدتني عنده؟»",
+    text: "Allah, the Mighty and Majestic, will say on the Day of Resurrection: ‘O son of Adam, I was sick and you did not visit Me.’ He will say: ‘O Lord, how could I visit You when You are the Lord of the worlds?’ He will say: ‘Did you not know that My servant so-and-so was sick and you did not visit him? Did you not know that had you visited him, you would have found Me with him?’",
     source: "Sahih Muslim 2569 (Hadith Qudsi)",
+    sourceAr: "رواه مسلم",
   },
+
+  // ── Janazah · فضل صلاة الجنازة
   {
+    id: "two-qirats",
+    kind: "hadith",
     theme: "janazah",
-    text: "Whoever attends the funeral until he offers the prayer will have one qirat, and whoever attends until the burial will have two qirats.” It was asked, “What are the two qirats?” He said, “Like two huge mountains.",
+    arabic:
+      "«مَن صَلَّى عَلَى جَنَازَةٍ فَلَهُ قِيرَاطٌ، وَمَنِ اتَّبَعَهَا حَتَّى تُدْفَنَ فَلَهُ قِيرَاطَانِ». قيل: وما القيراطان؟ قال: «مِثْلُ الْجَبَلَيْنِ الْعَظِيمَيْنِ»",
+    text: "Whoever prays over a funeral will have one qirat, and whoever follows it until it is buried will have two qirats.” It was asked, “What are the two qirats?” He said, “Like two great mountains.",
     source: "Sahih al-Bukhari 1325 · Sahih Muslim 945",
+    sourceAr: "رواه البخاري ومسلم",
   },
   {
+    id: "forty-men",
+    kind: "hadith",
     theme: "janazah",
     text: "No Muslim dies and forty men who associate nothing with Allah stand over his funeral prayer, except that Allah accepts their intercession for him.",
     source: "Sahih Muslim 948",
   },
+
+  // ── Both
   {
+    id: "five-rights",
+    kind: "hadith",
     theme: "both",
     text: "The rights of a Muslim upon another Muslim are five: returning the greeting of salam, visiting the sick, following the funeral procession, accepting invitations, and responding to one who sneezes.",
     source: "Sahih al-Bukhari 1240 · Sahih Muslim 2162",
   },
+
+  // ── Spending & charity · فضل الإنفاق والصدقة في سبيل الله
+  {
+    id: "quran-2-272",
+    kind: "quran",
+    theme: "charity",
+    arabic:
+      "﴿وَمَا تُنْفِقُوا مِنْ خَيْرٍ فَلِأَنْفُسِكُمْ ۚ وَمَا تُنْفِقُونَ إِلَّا ابْتِغَاءَ وَجْهِ اللَّهِ ۚ وَمَا تُنْفِقُوا مِنْ خَيْرٍ يُوَفَّ إِلَيْكُمْ وَأَنْتُمْ لَا تُظْلَمُونَ﴾",
+    text: "Whatever good you spend is for your own benefit, and you do not spend except seeking the Face of Allah. And whatever good you spend will be repaid to you in full, and you will not be wronged.",
+    source: "Qur’an 2:272 (Al-Baqarah)",
+    sourceAr: "[البقرة: 272]",
+  },
+  {
+    id: "half-a-date",
+    kind: "hadith",
+    theme: "charity",
+    arabic: "«اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ»",
+    text: "Protect yourselves from the Fire, even if only with half a date.",
+    source: "Sahih al-Bukhari 1417 · Sahih Muslim 1016",
+    sourceAr: "رواه البخاري ومسلم",
+  },
+  {
+    id: "charity-does-not-decrease",
+    kind: "hadith",
+    theme: "charity",
+    arabic: "«مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ»",
+    text: "Charity never decreases wealth.",
+    source: "Sahih Muslim 2588",
+    sourceAr: "رواه مسلم",
+  },
 ];
+
+export function narration(id: string): Narration {
+  const n = narrations.find((x) => x.id === id);
+  if (!n) throw new Error(`Unknown narration: ${id}`);
+  return n;
+}
+
+export const sectionTitlesAr = {
+  sick: "فضل زيارة المريض",
+  janazah: "فضل صلاة الجنازة",
+  charity: "فضل الإنفاق والصدقة في سبيل الله",
+};
 
 export const duas = [
   {

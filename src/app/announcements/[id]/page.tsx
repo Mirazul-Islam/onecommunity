@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Bell, CalendarPlus, Clock, Hourglass, MapPin, Navigation, Phone, Info } from "lucide-react";
 import { getAnnouncement } from "@/lib/data";
 import { announcementUrl, formatEventDate, mapsUrl, timeAgo, TYPE_META } from "@/lib/announcements";
-import { duas, narrations } from "@/lib/content";
+import { duas, narration } from "@/lib/content";
+import { NarrationCard } from "@/components/narration-card";
 import { TypeBadge } from "@/components/announcement-card";
 import { ShareButton } from "@/components/share-button";
 import { JanazahArt, SickVisitArt, Divider } from "@/components/art";
@@ -31,7 +32,7 @@ export default async function AnnouncementPage({ params }: Props) {
   const place = [a.location, a.location_detail].filter(Boolean).join(", ");
   const dua = isJanazah ? duas[2] : duas[0];
   const healing = duas[1];
-  const hadith = isJanazah ? narrations[4] : narrations[1];
+  const hadith = narration(isJanazah ? "two-qirats" : "seventy-thousand-angels");
 
   return (
     <article>
@@ -155,10 +156,7 @@ export default async function AnnouncementPage({ params }: Props) {
             </div>
           </section>
 
-          <figure className="card p-6">
-            <blockquote className="font-display text-lg leading-relaxed">“{hadith.text}”</blockquote>
-            <figcaption className="mt-3 text-sm text-gold">{hadith.source}</figcaption>
-          </figure>
+          <NarrationCard n={hadith} />
 
           <Link href={isJanazah ? "/guidance#janazah" : "/guidance#sick"} className="card flex items-center justify-between gap-4 p-6 transition hover:shadow-lift">
             <span>

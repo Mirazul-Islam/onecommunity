@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, HeartHandshake } from "lucide-react";
 import { Divider, JanazahArt, SickVisitArt } from "@/components/art";
-import { duas, janazahSteps, narrations, visitingEtiquette } from "@/lib/content";
+import { duas, janazahSteps, narrations, sectionTitlesAr, visitingEtiquette } from "@/lib/content";
+import { NarrationCard } from "@/components/narration-card";
 
 export const metadata: Metadata = {
   title: "Why it matters — visiting the sick & janazah",
@@ -47,12 +48,10 @@ export default function GuidancePage() {
             <div>
               <span className="eyebrow">ʿIyādat al-marīḍ</span>
               <h2 className="mt-3 text-3xl font-medium sm:text-5xl">Visiting the sick</h2>
+              <p lang="ar" dir="rtl" className="arabic mt-2 text-left text-2xl text-gold sm:text-3xl">{sectionTitlesAr.sick}</p>
               <div className="mt-8 space-y-5">
                 {sick.map((n) => (
-                  <figure key={n.source} className="card p-6 sm:p-7">
-                    <blockquote className="font-display text-lg leading-relaxed">“{n.text}”</blockquote>
-                    <figcaption className="mt-3 text-sm text-gold">{n.source}</figcaption>
-                  </figure>
+                  <NarrationCard key={n.id} n={n} size={n.kind === "quran" ? "lg" : "md"} />
                 ))}
               </div>
 
@@ -86,12 +85,10 @@ export default function GuidancePage() {
             <div>
               <span className="eyebrow text-gold-light">Ṣalāt al-janāzah</span>
               <h2 className="mt-3 text-3xl font-medium sm:text-5xl">Attending the janazah</h2>
+              <p lang="ar" dir="rtl" className="arabic mt-2 text-left text-2xl text-gold-light sm:text-3xl">{sectionTitlesAr.janazah}</p>
               <div className="mt-8 space-y-5">
                 {janazah.map((n) => (
-                  <figure key={n.source} className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-7">
-                    <blockquote className="font-display text-lg leading-relaxed">“{n.text}”</blockquote>
-                    <figcaption className="mt-3 text-sm text-gold-light">{n.source}</figcaption>
-                  </figure>
+                  <NarrationCard key={n.id} n={n} tone="glass" />
                 ))}
               </div>
 
