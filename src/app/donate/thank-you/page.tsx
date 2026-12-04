@@ -16,7 +16,7 @@ export default async function ThankYouPage() {
   return (
     <div className="container-x max-w-2xl py-16 text-center sm:py-24">
       <SeedArt id="thanks-seed" className="mx-auto w-48 drop-shadow-xl" />
-      <p lang="ar" className="arabic mt-8 text-4xl text-gold">جَزَاكُمُ اللَّهُ خَيْرًا</p>
+      <p lang="ar" className="arabic mt-8 text-4xl text-gold-deep">جَزَاكُمُ اللَّهُ خَيْرًا</p>
       {lang === "en" && <h1 className="mt-4 text-4xl font-medium sm:text-5xl">{t.thankYou.title}</h1>}
       <p className="mx-auto mt-4 max-w-lg text-lg leading-relaxed text-muted">{t.thankYou.body}</p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">

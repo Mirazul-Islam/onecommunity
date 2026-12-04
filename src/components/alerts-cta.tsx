@@ -60,7 +60,7 @@ export function AlertsCta() {
           </span>
           <span className="relative min-w-0 flex-1">
             <span className="block text-sm font-semibold leading-tight sm:text-base">{t.cta.title}</span>
-            <span className="mt-0.5 block text-xs leading-tight text-sand/70 sm:text-sm">
+            <span className="mt-0.5 block text-xs leading-tight text-sand/85 sm:text-sm">
               {t.cta.sub}<span className="hidden sm:inline">{t.cta.subMore}</span>
             </span>
             <Link href={l("/subscribe")} className="btn-gold mt-3 hidden py-2.5 sm:inline-flex" tabIndex={visible ? 0 : -1}>
@@ -73,7 +73,7 @@ export function AlertsCta() {
           <button
             type="button"
             onClick={dismiss}
-            className="relative -ms-1 grid size-8 shrink-0 place-items-center rounded-full text-sand/60 hover:bg-white/10 hover:text-sand sm:absolute sm:end-2 sm:top-2"
+            className="relative -ms-1 grid size-8 shrink-0 place-items-center rounded-full text-sand/75 hover:bg-white/10 hover:text-sand sm:absolute sm:end-2 sm:top-2"
             aria-label={t.cta.dismiss}
             tabIndex={visible ? 0 : -1}
           >

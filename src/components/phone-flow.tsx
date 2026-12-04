@@ -68,7 +68,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
           <li
             key={label}
             className={`flex flex-1 items-center justify-center gap-2 py-3.5 transition ${
-              i <= stepIndex ? "text-emerald" : "text-muted/70"
+              i <= stepIndex ? "text-emerald" : "text-muted"
             }`}
           >
             <span
@@ -269,7 +269,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
             </h2>
             <p className="mx-auto mt-2 max-w-sm text-muted">{doneMsg}</p>
             {mode === "subscribe" && lang === "en" && (
-              <p lang="ar" className="arabic mt-6 text-2xl text-gold">جَزَاكَ اللَّهُ خَيْرًا</p>
+              <p lang="ar" className="arabic mt-6 text-2xl text-gold-deep">جَزَاكَ اللَّهُ خَيْرًا</p>
             )}
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href={l("/")} className="btn-ghost">{t.common.backHome}</Link>

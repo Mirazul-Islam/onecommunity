@@ -44,7 +44,7 @@ export default async function DonatePage() {
                     whom He wills.”
                   </blockquote>
                 )}
-                <figcaption className="mt-2 text-sm text-gold">{ar ? seed.sourceAr : "Qur’an 2:261"}</figcaption>
+                <figcaption className="mt-2 text-sm text-gold-deep">{ar ? seed.sourceAr : "Qur’an 2:261"}</figcaption>
               </figure>
             </div>
 
@@ -113,7 +113,7 @@ export default async function DonatePage() {
         ) : (
           <blockquote className="mx-auto mt-8 max-w-2xl font-display text-2xl leading-snug sm:text-3xl">“{deeds.text}”</blockquote>
         )}
-        <p className="mt-5 text-sm text-gold">{ar ? deeds.sourceAr : deeds.source}</p>
+        <p className="mt-5 text-sm text-gold-deep">{ar ? deeds.sourceAr : deeds.source}</p>
       </section>
     </div>
   );

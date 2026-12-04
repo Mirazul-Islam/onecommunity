@@ -49,7 +49,7 @@ export default async function GuidancePage() {
               <span className="eyebrow">{g.sickEyebrow}</span>
               <h2 className="mt-3 text-3xl font-medium sm:text-5xl">{ar ? sectionTitlesAr.sick : g.sickTitle}</h2>
               {!ar && (
-                <p lang="ar" dir="rtl" className="arabic mt-2 text-left text-2xl text-gold sm:text-3xl">{sectionTitlesAr.sick}</p>
+                <p lang="ar" dir="rtl" className="arabic mt-2 text-left text-2xl text-gold-deep sm:text-3xl">{sectionTitlesAr.sick}</p>
               )}
               <div className="mt-8 space-y-5">
                 {sick.map((n) => (
@@ -61,7 +61,7 @@ export default async function GuidancePage() {
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {getVisitingEtiquette(lang).map((e, i) => (
                   <div key={e.title} className="rounded-3xl border border-linen bg-white p-5">
-                    <span className="font-display text-3xl text-gold/70">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-display text-3xl text-gold-deep/85">{String(i + 1).padStart(2, "0")}</span>
                     <p className="mt-2 font-semibold">{e.title}</p>
                     <p className="mt-1 text-sm leading-relaxed text-muted">{e.body}</p>
                   </div>
@@ -97,7 +97,7 @@ export default async function GuidancePage() {
               </div>
 
               <h3 className="mt-14 text-2xl font-semibold">{g.howToPray}</h3>
-              <p className="mt-2 text-sand/70">{g.howToPrayIntro}</p>
+              <p className="mt-2 text-sand/85">{g.howToPrayIntro}</p>
               <ol className="mt-8 grid gap-4 sm:grid-cols-2">
                 {getJanazahSteps(lang).map((s, i) => (
                   <li key={s.title} className="relative rounded-3xl border border-white/10 bg-white/5 p-6">
@@ -148,11 +148,11 @@ export default async function GuidancePage() {
 function DuaCard({ dua, dark }: { dua: Dua; dark?: boolean }) {
   return (
     <div className={`rounded-3xl p-6 sm:p-7 ${dark ? "bg-sand text-ink" : "bg-pine text-sand"}`}>
-      <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${dark ? "text-gold" : "text-gold-light"}`}>{dua.title}</p>
+      <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${dark ? "text-gold-deep" : "text-gold-light"}`}>{dua.title}</p>
       <p lang="ar" className="arabic mt-4 text-3xl">{dua.arabic}</p>
       {dua.transliteration && <p className={`mt-3 italic ${dark ? "text-ink/70" : "text-sand/80"}`}>{dua.transliteration}</p>}
       {dua.meaning && <p className="mt-2">“{dua.meaning}”</p>}
-      <p className={`mt-3 text-xs ${dark ? "text-muted" : "text-sand/50"}`}>{dua.source}</p>
+      <p className={`mt-3 text-xs ${dark ? "text-muted" : "text-sand/75"}`}>{dua.source}</p>
     </div>
   );
 }

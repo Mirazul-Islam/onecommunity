@@ -58,7 +58,7 @@ export default async function AnnouncementPage({ params }: Props) {
           <div>
             <Link
               href={l("/announcements")}
-              className={`inline-flex items-center gap-1.5 text-sm ${isJanazah ? "text-sand/70 hover:text-sand" : "text-ink/60 hover:text-ink"}`}
+              className={`inline-flex items-center gap-1.5 text-sm ${isJanazah ? "text-sand/80 hover:text-sand" : "text-ink/75 hover:text-ink"}`}
             >
               <ArrowLeft className="size-4 rtl:rotate-180" /> {d.back}
             </Link>
@@ -70,7 +70,7 @@ export default async function AnnouncementPage({ params }: Props) {
               {a.status === "archived" && (
                 <span className="rounded-full bg-black/10 px-3 py-1 text-xs font-medium">{d.past}</span>
               )}
-              <span className={`text-xs ${isJanazah ? "text-sand/60" : "text-ink/55"}`}>{d.posted(timeAgo(a.created_at, lang))}</span>
+              <span className={`text-xs ${isJanazah ? "text-sand/75" : "text-ink/70"}`}>{d.posted(timeAgo(a.created_at, lang))}</span>
             </div>
             <h1 className="mt-4 text-4xl font-medium leading-tight sm:text-5xl">{a.person_name}</h1>
             {a.subtitle && <p className={`mt-2 text-lg ${isJanazah ? "text-sand/75" : "text-ink/70"}`}>{a.subtitle}</p>}
@@ -153,7 +153,7 @@ export default async function AnnouncementPage({ params }: Props) {
               <p lang="ar" className="arabic mt-4 text-3xl text-sand">{dua.arabic}</p>
               {dua.transliteration && <p className="mt-3 text-sm italic text-sand/80">{dua.transliteration}</p>}
               {dua.meaning && <p className="mt-2 text-sm text-sand/90">“{dua.meaning}”</p>}
-              <p className="mt-3 text-xs text-sand/50">{dua.source}</p>
+              <p className="mt-3 text-xs text-sand/75">{dua.source}</p>
               {!isJanazah && (
                 <>
                   <Divider className="my-6 w-32 text-gold-light/70" />

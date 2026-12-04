@@ -31,8 +31,8 @@ export function NarrationCard({
       : tone === "glass"
         ? "border border-white/10 bg-white/5 backdrop-blur"
         : "border border-white/10 bg-ink/40";
-  const accent = dark || tone === "glass" ? "text-gold-light" : "text-gold";
-  const muted = dark || tone === "glass" ? "text-sand/60" : "text-muted";
+  const accent = dark || tone === "glass" ? "text-gold-light" : "text-gold-deep";
+  const muted = dark || tone === "glass" ? "text-sand/75" : "text-muted";
   const isQuran = n.kind === "quran";
   const label = KIND_LABEL[n.kind];
 

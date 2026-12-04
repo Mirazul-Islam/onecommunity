@@ -24,9 +24,11 @@
   --color-linen: #e7dbc5;
   --color-gold: #c3923a;
   --color-gold-light: #e7c67f;
+  /* Gold for small text on light backgrounds: the bright gold is too faint there (≈2.5:1). This is ≥5:1. */
+  --color-gold-deep: #7d5a1c;
   --color-dusk: #e3a07a;
   --color-rose: #c97b73;
-  --color-muted: #5d6b66;
+  --color-muted: #4d5a55;
 
   --shadow-soft: 0 1px 2px rgb(11 36 35 / 0.04), 0 8px 24px -8px rgb(11 36 35 / 0.12);
   --shadow-lift: 0 2px 4px rgb(11 36 35 / 0.05), 0 24px 48px -16px rgb(11 36 35 / 0.25);
@@ -64,7 +66,8 @@
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  /* The site is designed light-only; stop phones from auto-darkening it into unreadable combinations. */
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; color-scheme: only light; }
   body {
     @apply bg-sand text-ink font-sans antialiased;
     font-feature-settings: "cv11", "ss01";
@@ -112,7 +115,7 @@
 
 @utility card { @apply rounded-3xl border border-linen/80 bg-white/80 shadow-soft backdrop-blur; }
 
-@utility eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold; }
+@utility eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-deep; }
 
 @utility field-label { @apply mb-1.5 block text-sm font-medium text-ink; }
 

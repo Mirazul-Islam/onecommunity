@@ -27,7 +27,7 @@ export default async function HomePage() {
       {/* ───────────── Hero ───────────── */}
       <section className="relative isolate overflow-hidden bg-ink text-sand">
         <HeroScene id="hero-lg" className="absolute inset-0 -z-10 hidden h-full w-full lg:block rtl:-scale-x-100" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/80 via-ink/30 to-transparent max-lg:hidden rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/70 to-ink/10 max-lg:hidden rtl:bg-gradient-to-l" />
         <Lantern id="lantern-a" className="animate-float absolute end-[8%] top-0 hidden w-12 lg:block" />
         <Lantern
           id="lantern-b"
@@ -46,7 +46,7 @@ export default async function HomePage() {
               <em className="text-gold-light">{h.loss}</em>
               {h.heroAfter}
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-sand/80 sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-sand/90 sm:text-lg">
               {h.heroBody}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -57,7 +57,7 @@ export default async function HomePage() {
                 <HeartHandshake className="size-5" /> {t.common.donate}
               </Link>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-sand/70">
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-sand/90">
               {h.badges.map((b) => (
                 <li key={b} className="flex items-center gap-1.5">
                   <Check className="size-4 text-gold-light" /> {b}
@@ -163,7 +163,7 @@ export default async function HomePage() {
                     {i < 2 && <span className="mt-2 w-px flex-1 bg-linen" />}
                   </div>
                   <div className="pb-2">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-gold">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-gold-deep">
                       {h.stepLabel} {i + 1}
                     </p>
                     <h3 className="mt-1 text-xl font-semibold">{step.title}</h3>

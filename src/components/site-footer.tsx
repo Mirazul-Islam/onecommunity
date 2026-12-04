@@ -24,7 +24,7 @@ export async function SiteFooter() {
           <p className="arabic mt-5 text-start text-2xl text-gold-light" lang="ar">
             ﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ﴾
           </p>
-          <p className="mt-1 text-xs text-sand/60">{f.verseMeaning}</p>
+          <p className="mt-1 text-xs text-sand/75">{f.verseMeaning}</p>
         </div>
         <div>
           <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">{f.community}</h3>
@@ -39,12 +39,12 @@ export async function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link className="hover:text-white" href={l("/subscribe")}>{f.subscribe}</Link></li>
             <li><Link className="hover:text-white" href={l("/unsubscribe")}>{f.unsubscribe}</Link></li>
-            <li className="text-sand/60">{f.replyStop}</li>
+            <li className="text-sand/75">{f.replyStop}</li>
           </ul>
         </div>
       </div>
       <div className="relative border-t border-white/10">
-        <div className="container-x flex flex-col gap-3 py-6 text-xs text-sand/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-3 py-6 text-xs text-sand/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {t.siteName}. {f.builtWith}</p>
           <div className="flex items-center gap-5">
             <a href={lang === "ar" ? "/" : "/ar"} hrefLang={lang === "ar" ? "en" : "ar"} className="inline-flex items-center gap-1.5 hover:text-sand">
