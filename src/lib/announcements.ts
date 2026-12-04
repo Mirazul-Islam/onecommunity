@@ -63,6 +63,28 @@ export function formatEventDate(value: string | null, style: "long" | "short" = 
   return { date, time, full: `${date} · ${time}` };
 }
 
+/**
+ * How an event relates to now (Halifax time): a short relative label such as
+ * "in 3 hours" / "tomorrow" / "قبل ساعتين", and whether it is upcoming, happening or past.
+ */
+export function eventTiming(value: string | null, lang: Lang = "en") {
+  if (!value) return null;
+  const ev = parseLocal(value);
+  const now = parseLocal(nowLocal());
+  if (!ev || !now) return null;
+  const mins = Math.round((ev.getTime() - now.getTime()) / 60000);
+  const dayOf = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const days = Math.round((dayOf(ev) - dayOf(now)) / 86400000);
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(lang), { numeric: "auto" });
+  const cap = (s: string) => (lang === "en" ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+  if (mins < -60) return { state: "past" as const, label: cap(rtf.format(days, "day")) };
+  if (mins <= 0) return { state: "now" as const, label: null };
+  if (mins < 60) return { state: "soon" as const, label: cap(rtf.format(mins, "minute")) };
+  if (mins < 6 * 60) return { state: "soon" as const, label: cap(rtf.format(Math.round(mins / 60), "hour")) };
+  return { state: "upcoming" as const, label: cap(rtf.format(days, "day")) };
+}
+
 /** Current Halifax wall-clock time as "YYYY-MM-DDTHH:mm". */
 export function nowLocal() {
   const parts = new Intl.DateTimeFormat("en-CA", {

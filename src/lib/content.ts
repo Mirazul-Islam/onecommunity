@@ -182,6 +182,14 @@ const DUAS: Record<Lang, Dua[]> = {
       meaning: "Indeed we belong to Allah, and indeed to Him we will return.",
       source: "Qur’an 2:156",
     },
+    {
+      title: "Du‘a for the deceased",
+      arabic: "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ",
+      transliteration: "Allāhumma-ghfir lahu warḥamhu, wa ‘āfihi wa‘fu ‘anhu, wa akrim nuzulahu, wa wassi‘ mudkhalahu",
+      meaning:
+        "O Allah, forgive him and have mercy on him, keep him safe and pardon him, honour his arrival and make his entrance wide. (For a woman, say lahā / -hā.)",
+      source: "Sahih Muslim 963",
+    },
   ],
   // Arabic readers don't need a transliteration or translation, so those are left empty.
   ar: [
@@ -206,10 +214,17 @@ const DUAS: Record<Lang, Dua[]> = {
       meaning: "",
       source: "[البقرة: 156]",
     },
+    {
+      title: "الدعاء للميت",
+      arabic: "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ",
+      transliteration: "",
+      meaning: "(ويُقال للمرأة: لها، وارحمها…)",
+      source: "رواه مسلم",
+    },
   ],
 };
 
-/** [visiting the sick, healing, hearing of a death] */
+/** [visiting the sick, healing, hearing of a death, for the deceased] */
 export const getDuas = (lang: Lang) => DUAS[lang];
 
 const JANAZAH_STEPS: Record<Lang, { title: string; body: string }[]> = {

@@ -29,7 +29,9 @@ export function AlertsCta() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const hiddenRoute = HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(p + "/"));
+  // Announcement pages have their own sticky action bar on phones.
+  const hiddenRoute =
+    HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(p + "/")) || /^\/announcements\/\d+/.test(pathname);
   const visible = scrolled && !dismissed && !hiddenRoute;
 
   function dismiss() {
