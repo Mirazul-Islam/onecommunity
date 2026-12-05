@@ -51,10 +51,10 @@ You'll need Firebase settings (see **Firebase** below) or the Firestore emulator
 ### Firebase (database)
 All data — subscribers, announcements, verification codes and the text-message log — is stored in **Cloud Firestore**. Only the website's server talks to Firestore (via the Admin SDK); browsers never do.
 
-1. In the [Firebase console](https://console.firebase.google.com), open your project → **Build → Firestore Database → Create database** (production mode, region `northamerica-northeast1` (Montréal) to keep data in Canada).
+1. In the [Firebase console](https://console.firebase.google.com), open the project (`onecommunity-eca48`) → **Build → Firestore Database → Create database** (production mode, region `northamerica-northeast1` (Montréal) to keep data in Canada).
 2. **Project settings → Service accounts → Generate new private key.** A JSON file downloads — keep it private.
 3. Copy `project_id`, `client_email` and `private_key` from that file into `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (in Netlify paste the private key exactly as it appears in the JSON, including the `\n`s).
-4. Lock down direct access by publishing the included rules: paste `firestore.rules` into **Firestore → Rules**, or run `npx firebase-tools deploy --only firestore:rules`.
+4. Lock down direct access by publishing the included rules: paste `firestore.rules` into **Firestore → Rules**, or run `npx firebase-tools deploy --only firestore:rules` (`.firebaserc` already points at `onecommunity-eca48`).
 5. Optional: add TTL policies on the `expire_at` field for the `verifications` and `rate_limits` collections so old codes clean themselves up.
 
 No indexes need to be created. Collections: `announcements`, `subscribers` (document id = phone number), `messages`, `verifications`, `rate_limits`, `meta`.
