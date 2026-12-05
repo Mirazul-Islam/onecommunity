@@ -59,6 +59,8 @@ All data — subscribers, announcements, verification codes and the text-message
 
 No indexes need to be created. Collections: `announcements`, `subscribers` (document id = phone number), `messages`, `verifications`, `rate_limits`, `meta`.
 
+**Analytics:** the site also loads the Firebase web SDK in the browser for Google Analytics only (`src/lib/firebase-client.ts`, started by `src/components/firebase-analytics.tsx`, production builds only). Visit numbers appear in the Firebase console → **Analytics**. Browsers still never read or write Firestore.
+
 For local development without touching real data, run the Firestore emulator (`npx firebase-tools emulators:start --only firestore`) and set `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`.
 
 ### Setting up SMS (Twilio)
@@ -85,7 +87,7 @@ If Firebase isn't configured, public pages still load (with no announcements), t
 
 ## Tech
 
-Next.js (App Router, server actions), React, Tailwind CSS, Firebase Cloud Firestore (Admin SDK), Twilio REST API, PayPal Donate. All illustrations are hand-built SVG in `src/components/art.tsx`, so they’re crisp on every screen and need no image files.
+Next.js (App Router, server actions), React, Tailwind CSS, Firebase Cloud Firestore (Admin SDK), Firebase Analytics, Twilio REST API, PayPal Donate. All illustrations are hand-built SVG in `src/components/art.tsx`, so they’re crisp on every screen and need no image files.
 
 ## Arabic version
 

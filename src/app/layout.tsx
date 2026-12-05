@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AlertsCta } from "@/components/alerts-cta";
 import { LangProvider } from "@/components/lang-provider";
+import { FirebaseAnalytics } from "@/components/firebase-analytics";
 import { site } from "@/lib/config";
 import { getI18n } from "@/lib/i18n-server";
 import { dirOf } from "@/lib/i18n";
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="main" className="flex-1">{children}</main>
           <SiteFooter />
           <AlertsCta />
+          <FirebaseAnalytics />
         </LangProvider>
       </body>
     </html>
