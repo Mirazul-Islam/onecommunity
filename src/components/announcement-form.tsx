@@ -183,10 +183,26 @@ export function AnnouncementForm({
           </div>
 
           <div className="bg-[linear-gradient(180deg,#eef3f0,#e4ece8)] px-6 py-6">
-            <div className="mx-auto max-w-[300px] rounded-[2rem] border-[6px] border-ink bg-white p-4 shadow-lift">
-              <p className="text-center text-[11px] font-medium text-muted">{site.name}</p>
-              <div className="mt-3 whitespace-pre-line rounded-2xl rounded-bl-md bg-[#e9e9eb] px-3.5 py-2.5 text-[13px] leading-snug text-black">
-                {preview || "…"}
+            <div className="mx-auto w-full max-w-[320px] rounded-[2.4rem] bg-ink p-2.5 shadow-lift ring-1 ring-black/5">
+              <div className="overflow-hidden rounded-[1.95rem] bg-white">
+                {/* notch */}
+                <div className="flex justify-center pt-2.5">
+                  <span className="h-5 w-20 rounded-full bg-ink" />
+                </div>
+                {/* conversation header */}
+                <div className="flex flex-col items-center border-b border-black/5 pb-3 pt-2">
+                  <span className="grid size-9 place-items-center rounded-full bg-pine text-sm font-semibold text-sand">
+                    {site.name.charAt(0)}
+                  </span>
+                  <span className="mt-1 text-[11px] font-semibold text-ink">{site.name}</span>
+                </div>
+                {/* message */}
+                <div className="px-4 pb-6 pt-4">
+                  <p className="mb-2.5 text-center text-[10px] font-medium text-muted">Text Message · Now</p>
+                  <div className="max-w-[92%] whitespace-pre-line rounded-[1.25rem] rounded-bl-md bg-[#e9e9eb] px-4 py-3 text-[13.5px] leading-[1.45] text-black [overflow-wrap:anywhere]">
+                    {preview ? <SmsLinks text={preview} /> : "…"}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -268,5 +284,22 @@ function SubmitButton({ send, recipients, mode }: { send: boolean; recipients: n
           ? `${mode === "create" ? "Publish" : "Save"} & text ${recipients}`
           : mode === "create" ? "Publish without texting" : "Save changes"}
     </button>
+  );
+}
+
+/** Shows links in the SMS preview the way phones do: blue and underlined, wrapping instead of overflowing. */
+function SmsLinks({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(https?:\/\/\S+)/g).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="text-[#0a66d8] underline decoration-[#0a66d8]/40 underline-offset-2">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
   );
 }
