@@ -33,9 +33,13 @@ export async function sendSms(to: string, body: string): Promise<SendResult> {
       body: params,
     });
     const data = (await res.json().catch(() => ({}))) as { sid?: string; message?: string; code?: number };
-    if (!res.ok) return { ok: false, error: data.message || `HTTP ${res.status}`, code: data.code };
+    if (!res.ok) {
+      console.error(`[sms] Twilio refused the text to ${to.slice(0, -4)}****: ${data.code ?? res.status} ${data.message ?? ""}`);
+      return { ok: false, error: data.message || `HTTP ${res.status}`, code: data.code };
+    }
     return { ok: true, id: data.sid ?? null };
   } catch (err) {
+    console.error("[sms] could not reach Twilio:", err);
     return { ok: false, error: err instanceof Error ? err.message : "Network error" };
   }
 }
