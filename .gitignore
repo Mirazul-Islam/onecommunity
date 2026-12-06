@@ -11,3 +11,7 @@ firestore-debug.log
 firebase-debug.log
 *-debug.log
 .firebase/
+
+# Netlify local data and uploaded Firebase service account keys
+.netlify
+*firebase-adminsdk*.json
