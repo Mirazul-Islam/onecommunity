@@ -4,10 +4,11 @@ import { useActionState } from "react";
 import { KeyRound, Loader2 } from "lucide-react";
 import { login } from "@/lib/admin-actions";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(login, undefined);
   return (
     <form action={action} className="space-y-5">
+      <input type="hidden" name="next" value={next} />
       <div>
         <label htmlFor="password" className="field-label">Admin password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus className="field" />

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { LogoMark } from "@/components/art";
-import { adminConfigProblem, isAdmin } from "@/lib/auth";
+import { adminConfigProblem, isAdmin, safeAdminPath } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Admin sign in", robots: { index: false } };
 
-export default async function LoginPage() {
-  if (await isAdmin()) redirect("/admin");
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = safeAdminPath((await searchParams).next);
+  if (await isAdmin()) redirect(next);
   const problem = await adminConfigProblem();
   return (
     <div className="relative overflow-hidden">
@@ -24,7 +25,7 @@ export default async function LoginPage() {
               <strong>Admin isn’t set up yet.</strong> {problem}
             </p>
           ) : (
-            <LoginForm />
+            <LoginForm next={next} />
           )}
         </div>
       </div>

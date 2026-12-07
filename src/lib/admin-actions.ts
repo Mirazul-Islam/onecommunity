@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { checkPassword, createSession, destroySession, requireAdmin } from "./auth";
+import { checkPassword, createSession, destroySession, requireAdmin, safeAdminPath } from "./auth";
 import { broadcast } from "./sms";
 import { clientIp, rateLimit } from "./security";
 import { defaultSms, renderSms, type AnnouncementType } from "./announcements";
@@ -22,7 +22,7 @@ export async function login(_prev: { error?: string } | undefined, formData: For
     return { error: "That password isn’t right." };
   }
   await createSession();
-  redirect("/admin");
+  redirect(safeAdminPath(formData.get("next")));
 }
 
 export async function logout() {

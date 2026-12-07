@@ -85,7 +85,7 @@ async function alertAdmins(id: string, r: ReportInput) {
   if (!phones.length) return;
   const kind = r.type === "janazah" ? "janazah" : "someone who is sick";
   const body = toGsm(
-    `${site.name}: new report about ${kind} - ${r.person_name}. Sent by ${r.submitter_name}. Review: ${site.url}/admin/reports/${id}`,
+    `${site.name}: new report about ${kind} - ${r.person_name}. Sent by ${r.submitter_name}. Review and approve: ${site.url}/admin/login?next=/admin/reports/${id}`,
   );
   await Promise.all(phones.map((p) => sendSms(p, body)));
 }

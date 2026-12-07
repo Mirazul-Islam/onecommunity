@@ -66,6 +66,12 @@ export async function isAdmin() {
   return Number.isFinite(exp) && exp > Date.now() / 1000;
 }
 
+/** Where to send an admin after signing in. Only admin pages on this site, so the link can't be used to redirect elsewhere. */
+export function safeAdminPath(next: unknown): string {
+  const path = typeof next === "string" ? next : "";
+  return /^\/admin(\/[\w-]+)*$/.test(path) && !path.startsWith("/admin/login") ? path : "/admin";
+}
+
 /** Use at the top of every admin page and server action. */
 export async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
