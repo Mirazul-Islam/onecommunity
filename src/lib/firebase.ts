@@ -19,7 +19,8 @@ function privateKey() {
 }
 
 function appOptions(): AppOptions {
-  const projectId = process.env.FIREBASE_PROJECT_ID;
+  // The Firebase project ID is public (it is in the web app config), so default to this site's project.
+  const projectId = process.env.FIREBASE_PROJECT_ID || "onecommunity-eca48";
   // Local Firestore emulator: no credentials needed.
   if (process.env.FIRESTORE_EMULATOR_HOST) return { projectId: projectId || "demo-onecommunity" };
   if (projectId && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
