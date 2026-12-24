@@ -23,6 +23,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
   const [step, setStep] = useState<Step>("details");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
+  const [gender, setGender] = useState<"" | "male" | "female">("");
   const [janazah, setJanazah] = useState(true);
   const [sick, setSick] = useState(true);
   const [consent, setConsent] = useState(false);
@@ -37,7 +38,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
   function sendCode() {
     setError(null);
     start(async () => {
-      const res = await requestCode({ phone, purpose: mode, name, janazah, sick, consent, lang });
+      const res = await requestCode({ phone, purpose: mode, name, gender, janazah, sick, consent, lang });
       if (!res.ok) return setError({ msg: res.error, field: res.field });
       setMasked(res.masked);
       setDevCode(res.devCode);
@@ -142,7 +143,35 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
 
             {mode === "subscribe" && (
               <>
-
+                <fieldset aria-describedby={error?.field === "gender" ? "gender-error" : undefined}>
+                  <legend className="field-label">
+                    {f.gender} <span className="text-rose" aria-hidden="true">*</span>
+                  </legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(["male", "female"] as const).map((g) => (
+                      <label
+                        key={g}
+                        className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 font-medium transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold ${
+                          gender === g ? "border-emerald bg-mint/60" : error?.field === "gender" ? "border-rose bg-white" : "border-linen bg-white hover:border-ink/20"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="gender"
+                          value={g}
+                          checked={gender === g}
+                          onChange={() => setGender(g)}
+                          className="size-5 shrink-0 accent-emerald"
+                          required
+                        />
+                        {f[g]}
+                      </label>
+                    ))}
+                  </div>
+                  {error?.field === "gender" && (
+                    <p id="gender-error" role="alert" className="mt-1.5 text-sm text-[#8a3b33]">{error.msg}</p>
+                  )}
+                </fieldset>
 
                 <fieldset>
                   <legend className="field-label">{f.notifyAbout}</legend>
@@ -183,7 +212,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
               </>
             )}
 
-            {error && !["prefs", "name"].includes(error.field ?? "") && (
+            {error && !["prefs", "name", "gender"].includes(error.field ?? "") && (
               <p role="alert" className="rounded-2xl bg-rose/10 px-4 py-3 text-sm text-[#8a3b33]">{error.msg}</p>
             )}
 

@@ -6,7 +6,7 @@ A website where community members subscribe with their phone number to receive a
 
 **Public site**
 - **Home** — illustrated Halifax harbour hero, live announcements, the virtues of visiting the sick and janazah (with authentic hadith), how-it-works, donate call-to-action.
-- **Text alerts** (`/subscribe`) — phone number + one-time SMS code verification, choose janazah alerts, sick-visit alerts, or both. Consent checkbox (CASL-friendly). `/unsubscribe` works the same way, and replying **STOP** to any text also works.
+- **Text alerts** (`/subscribe`) — name, male/female, phone number + one-time SMS code verification, choose janazah alerts, sick-visit alerts, or both. Consent checkbox (CASL-friendly). `/unsubscribe` works the same way, and replying **STOP** to any text also works.
 - **Announcements** (`/announcements`, `/announcements/[id]`) — every text links to a page with the time, masjid/hospital, burial place, “Get directions”, “Add to calendar” (.ics), share button and the relevant du‘as.
 - **Let us know** (`/report`) — anyone can tell the admins about a janazah or someone who is sick: the details they know, plus their own name and phone (seen only by admins) and a confirmation that the family is okay with it being shared. Nothing is published until an admin approves it.
 - **Why it matters** (`/guidance`) — hadith on visiting the sick and janazah, visiting etiquette, du‘as with Arabic/transliteration/meaning, step-by-step guide to praying janazah.

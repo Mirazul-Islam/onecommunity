@@ -97,7 +97,7 @@ const en = {
     steps: [
       {
         title: "Subscribe with your phone",
-        body: "Enter your name and number and confirm with a one-time code. Choose janazah alerts, sick-visit alerts, or both.",
+        body: "Enter your name, number and whether you’re male or female, then confirm with a one-time code. Choose janazah alerts, sick-visit alerts, or both.",
       },
       {
         title: "Our volunteers post the news",
@@ -204,6 +204,9 @@ const en = {
     yourNumber: "Your number",
     name: "Your name",
     namePlaceholder: "e.g. Aisha Rahman",
+    gender: "Are you male or female?",
+    male: "Male",
+    female: "Female",
     phone: "Mobile number",
     phoneHint: "Canadian & US numbers. We’ll text you a code to confirm it’s yours.",
     notifyAbout: "Notify me about",
@@ -235,6 +238,7 @@ const en = {
   errors: {
     invalidPhone: "Please enter a valid phone number, e.g. (902) 555-1234.",
     nameRequired: "Please enter your name.",
+    genderRequired: "Please choose male or female.",
     prefsRequired: "Choose at least one type of alert.",
     consentRequired: "Please agree to receive text alerts.",
     notSubscribed: "That number isn’t subscribed to alerts.",
@@ -522,7 +526,7 @@ const ar: Dict = {
     steps: [
       {
         title: "اشترك برقم هاتفك",
-        body: "أدخل اسمك ورقمك وأكّده برمز يصلك لمرة واحدة. اختر تنبيهات الجنائز أو عيادة المرضى أو كليهما.",
+        body: "أدخل اسمك وجنسك ورقمك وأكّده برمز يصلك لمرة واحدة. اختر تنبيهات الجنائز أو عيادة المرضى أو كليهما.",
       },
       {
         title: "ينشر متطوّعونا الخبر",
@@ -628,6 +632,9 @@ const ar: Dict = {
     yourNumber: "رقمك",
     name: "الاسم",
     namePlaceholder: "مثال: عائشة رحمن",
+    gender: "الجنس",
+    male: "ذكر",
+    female: "أنثى",
     phone: "رقم الجوال",
     phoneHint: "أرقام كندا والولايات المتحدة. سنرسل لك رمزًا للتأكّد من أن الرقم لك.",
     notifyAbout: "أرسل لي تنبيهات عن",
@@ -659,6 +666,7 @@ const ar: Dict = {
   errors: {
     invalidPhone: "يرجى إدخال رقم هاتف صحيح، مثل ‎(902) 555-1234.",
     nameRequired: "يرجى إدخال اسمك.",
+    genderRequired: "يرجى اختيار ذكر أو أنثى.",
     prefsRequired: "اختر نوعًا واحدًا على الأقل من التنبيهات.",
     consentRequired: "يرجى الموافقة على استلام التنبيهات النصية.",
     notSubscribed: "هذا الرقم غير مشترك في التنبيهات.",

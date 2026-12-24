@@ -49,6 +49,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
           <thead className="border-b border-linen bg-sand/60 text-xs uppercase tracking-wider text-muted">
             <tr>
               <th className="px-5 py-3 font-medium">Name</th>
+              <th className="px-5 py-3 font-medium">Gender</th>
               <th className="px-5 py-3 font-medium">Phone</th>
               <th className="px-5 py-3 font-medium">Alerts</th>
               <th className="px-5 py-3 font-medium">Joined</th>
@@ -58,12 +59,13 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
           <tbody className="divide-y divide-linen">
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-muted">No subscribers found.</td>
+                <td colSpan={6} className="px-5 py-10 text-center text-muted">No subscribers found.</td>
               </tr>
             )}
             {rows.map((r) => (
               <tr key={r.phone} className="hover:bg-sand/40">
                 <td className="px-5 py-3 font-medium">{r.name || <span className="text-muted">—</span>}</td>
+                <td className="px-5 py-3">{r.gender === "male" ? "Male" : r.gender === "female" ? "Female" : <span className="text-muted">—</span>}</td>
                 <td className="px-5 py-3 font-mono">{formatPhone(r.phone)}</td>
                 <td className="px-5 py-3">
                   <span className="flex gap-1.5">

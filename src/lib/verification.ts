@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { normalizePhone, maskPhone } from "./phone";
 import {
   bumpVerificationAttempts, getSubscriber, getVerification, markVerificationUsed,
-  saveVerification, setSubscriberStatus, upsertSubscriber,
+  saveVerification, setSubscriberStatus, upsertSubscriber, type Gender,
 } from "./data";
 import { sendSms, smsConfigured } from "./sms";
 import { clientIp, rateLimit, sha256 } from "./security";
@@ -13,11 +13,11 @@ import { isLang, type Lang } from "./i18n";
 import { getDict } from "./dictionaries";
 
 type Purpose = "subscribe" | "unsubscribe";
-type Prefs = { name: string; janazah: boolean; sick: boolean; lang?: Lang };
+type Prefs = { name: string; gender?: Gender; janazah: boolean; sick: boolean; lang?: Lang };
 
 export type RequestCodeResult =
   | { ok: true; phone: string; masked: string; devCode?: string }
-  | { ok: false; error: string; field?: "phone" | "name" | "prefs" | "consent" };
+  | { ok: false; error: string; field?: "phone" | "name" | "gender" | "prefs" | "consent" };
 
 export type VerifyResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -51,6 +51,7 @@ async function requestCodeInner(input: {
   phone: string;
   purpose: Purpose;
   name?: string;
+  gender?: string;
   janazah?: boolean;
   sick?: boolean;
   consent?: boolean;
@@ -66,9 +67,11 @@ async function requestCodeInner(input: {
   if (input.purpose === "subscribe") {
     const name = (input.name || "").trim().replace(/\s+/g, " ");
     if (name.length < 2) return { ok: false, field: "name", error: e.nameRequired };
+    const gender = input.gender;
+    if (gender !== "male" && gender !== "female") return { ok: false, field: "gender", error: e.genderRequired };
     if (!input.janazah && !input.sick) return { ok: false, field: "prefs", error: e.prefsRequired };
     if (!input.consent) return { ok: false, field: "consent", error: e.consentRequired };
-    payload = { name: name.slice(0, 80), janazah: !!input.janazah, sick: !!input.sick, lang };
+    payload = { name: name.slice(0, 80), gender, janazah: !!input.janazah, sick: !!input.sick, lang };
   } else {
     const existing = await getSubscriber(phone);
     if (existing?.status !== "active") return { ok: false, field: "phone", error: e.notSubscribed };

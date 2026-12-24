@@ -4,7 +4,7 @@ import { listSubscribers } from "@/lib/data";
 export async function GET() {
   if (!(await isAdmin())) return new Response("Unauthorized", { status: 401 });
   const rows = (await listSubscribers()).reverse() as unknown as Record<string, unknown>[];
-  const cols = ["name", "phone", "notify_janazah", "notify_sick", "status", "consent_at", "created_at"];
+  const cols = ["name", "gender", "phone", "notify_janazah", "notify_sick", "status", "consent_at", "created_at"];
   const cell = (v: unknown) => {
     let s = v == null ? "" : String(v);
     if (/^[=+\-@]/.test(s) && !/^\+\d+$/.test(s)) s = "'" + s; // guard against spreadsheet formula injection

@@ -193,9 +193,12 @@ export async function deleteReportDoc(id: string) {
 
 /* ───────────────────────── subscribers ───────────────────────── */
 
+export type Gender = "male" | "female";
+
 export type Subscriber = {
   phone: string;
   name: string | null;
+  gender: Gender | null; // null for people who joined before we asked
   notify_janazah: boolean;
   notify_sick: boolean;
   status: "active" | "unsubscribed";
@@ -208,6 +211,7 @@ function toSubscriber(d: FirebaseFirestore.DocumentData): Subscriber {
   return {
     phone: d.phone,
     name: d.name ?? null,
+    gender: d.gender === "male" || d.gender === "female" ? d.gender : null,
     notify_janazah: Boolean(d.notify_janazah),
     notify_sick: Boolean(d.notify_sick),
     status: d.status === "unsubscribed" ? "unsubscribed" : "active",
@@ -223,7 +227,7 @@ export async function getSubscriber(phone: string) {
 }
 
 /** Create or re-activate a subscriber. Returns whether they were already active. */
-export async function upsertSubscriber(phone: string, prefs: { name: string; janazah: boolean; sick: boolean; lang?: "en" | "ar" }) {
+export async function upsertSubscriber(phone: string, prefs: { name: string; gender?: Gender; janazah: boolean; sick: boolean; lang?: "en" | "ar" }) {
   const ref = col.subscribers().doc(phone);
   return firestore().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -233,6 +237,7 @@ export async function upsertSubscriber(phone: string, prefs: { name: string; jan
       {
         phone,
         name: prefs.name || snap.data()?.name || null,
+        gender: prefs.gender || snap.data()?.gender || null,
         notify_janazah: prefs.janazah,
         notify_sick: prefs.sick,
         lang: prefs.lang || "en",
