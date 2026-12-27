@@ -1,7 +1,7 @@
 import "server-only";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "./firebase";
-import type { Announcement, AnnouncementType } from "./announcements";
+import { isGender, type Announcement, type AnnouncementType, type Audience, type Gender, type RecipientCounts } from "./announcements";
 
 /*
  * Firestore layout
@@ -30,7 +30,7 @@ const now = () => new Date().toISOString();
 
 export type AnnouncementInput = Pick<
   Announcement,
-  | "type" | "person_name" | "subtitle" | "event_at" | "event_note" | "location"
+  | "type" | "audience" | "person_name" | "subtitle" | "event_at" | "event_note" | "location"
   | "location_detail" | "secondary_location" | "details" | "contact" | "sms_body"
 >;
 
@@ -38,6 +38,7 @@ function toAnnouncement(id: string, d: FirebaseFirestore.DocumentData): Announce
   return {
     id: Number(id),
     type: d.type,
+    audience: isGender(d.audience) ? d.audience : "all",
     person_name: d.person_name ?? "",
     subtitle: d.subtitle ?? null,
     event_at: d.event_at ?? null,
@@ -121,7 +122,7 @@ export async function deleteAnnouncementDoc(id: number) {
 
 export type ReportStatus = "pending" | "approved" | "dismissed";
 
-export type ReportInput = Omit<AnnouncementInput, "sms_body"> & {
+export type ReportInput = Omit<AnnouncementInput, "sms_body" | "audience"> & {
   submitter_name: string;
   submitter_phone: string;
   submitter_relation: string | null;
@@ -196,6 +197,7 @@ export async function deleteReportDoc(id: string) {
 export type Subscriber = {
   phone: string;
   name: string | null;
+  gender: Gender | null; // null for people who joined before we asked
   notify_janazah: boolean;
   notify_sick: boolean;
   status: "active" | "unsubscribed";
@@ -208,6 +210,7 @@ function toSubscriber(d: FirebaseFirestore.DocumentData): Subscriber {
   return {
     phone: d.phone,
     name: d.name ?? null,
+    gender: isGender(d.gender) ? d.gender : null,
     notify_janazah: Boolean(d.notify_janazah),
     notify_sick: Boolean(d.notify_sick),
     status: d.status === "unsubscribed" ? "unsubscribed" : "active",
@@ -223,7 +226,7 @@ export async function getSubscriber(phone: string) {
 }
 
 /** Create or re-activate a subscriber. Returns whether they were already active. */
-export async function upsertSubscriber(phone: string, prefs: { name: string; janazah: boolean; sick: boolean; lang?: "en" | "ar" }) {
+export async function upsertSubscriber(phone: string, prefs: { name: string; gender?: Gender; janazah: boolean; sick: boolean; lang?: "en" | "ar" }) {
   const ref = col.subscribers().doc(phone);
   return firestore().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -233,6 +236,7 @@ export async function upsertSubscriber(phone: string, prefs: { name: string; jan
       {
         phone,
         name: prefs.name || snap.data()?.name || null,
+        gender: prefs.gender || snap.data()?.gender || null,
         notify_janazah: prefs.janazah,
         notify_sick: prefs.sick,
         lang: prefs.lang || "en",
@@ -252,6 +256,11 @@ export async function setSubscriberStatus(phone: string, status: "active" | "uns
   if ((await ref.get()).exists) await ref.update({ status, updated_at: now() });
 }
 
+export async function setSubscriberGenderDoc(phone: string, gender: Gender | null) {
+  const ref = col.subscribers().doc(phone);
+  if ((await ref.get()).exists) await ref.update({ gender, updated_at: now() });
+}
+
 export async function deleteSubscriber(phone: string) {
   await col.subscribers().doc(phone).delete();
 }
@@ -262,13 +271,28 @@ export async function listSubscribers(status?: "active" | "unsubscribed") {
   return snap.docs.map((d) => toSubscriber(d.data())).sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
-export async function recipientPhones(type: AnnouncementType) {
-  const snap = await col.subscribers()
+/** Active subscribers to one type of alert, optionally only men or only women. */
+function recipientsQuery(type: AnnouncementType, audience: Audience) {
+  const q = col.subscribers()
     .where("status", "==", "active")
-    .where(type === "janazah" ? "notify_janazah" : "notify_sick", "==", true)
-    .select("phone")
-    .get();
+    .where(type === "janazah" ? "notify_janazah" : "notify_sick", "==", true);
+  return audience === "all" ? q : q.where("gender", "==", audience);
+}
+
+export async function recipientPhones(type: AnnouncementType, audience: Audience) {
+  const snap = await recipientsQuery(type, audience).select("phone").get();
   return snap.docs.map((d) => ({ phone: d.get("phone") as string }));
+}
+
+export async function recipientCounts(): Promise<RecipientCounts> {
+  const count = async (type: AnnouncementType, audience: Audience) =>
+    (await recipientsQuery(type, audience).count().get()).data().count;
+  const forType = async (type: AnnouncementType) => {
+    const [all, male, female] = await Promise.all([count(type, "all"), count(type, "male"), count(type, "female")]);
+    return { all, male, female };
+  };
+  const [janazah, sick] = await Promise.all([forType("janazah"), forType("sick")]);
+  return { janazah, sick };
 }
 
 export async function subscriberStats() {

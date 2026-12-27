@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { checkPassword, createSession, destroySession, requireAdmin } from "./auth";
 import { broadcast } from "./sms";
 import { clientIp, rateLimit } from "./security";
-import { defaultSms, renderSms, type AnnouncementType } from "./announcements";
+import { defaultSms, isGender, renderSms, type Audience, type AnnouncementType } from "./announcements";
 import {
   deleteAnnouncementDoc, deleteReportDoc, deleteSubscriber, getAnnouncement, getReport, insertAnnouncement, recipientPhones,
-  recordNotification, setAnnouncementStatusDoc, setReportStatusDoc, updateAnnouncementDoc,
+  recordNotification, setAnnouncementStatusDoc, setReportStatusDoc, setSubscriberGenderDoc, updateAnnouncementDoc,
 } from "./data";
 
 /* ───────── auth ───────── */
@@ -39,25 +39,26 @@ const FIELDS = [
 
 function readForm(formData: FormData) {
   const type = formData.get("type") === "sick" ? "sick" : ("janazah" as AnnouncementType);
+  const audience: Audience = isGender(formData.get("audience")) ? (formData.get("audience") as Audience) : "all";
   const values = Object.fromEntries(
     FIELDS.map((f) => [f, String(formData.get(f) ?? "").trim().slice(0, f === "details" ? 4000 : 300) || null]),
   ) as Record<(typeof FIELDS)[number], string | null>;
   if (values.event_at && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(values.event_at)) values.event_at = null;
   if (type === "sick") values.secondary_location = null;
   const sms_body = String(formData.get("sms_body") ?? "").trim().slice(0, 1000) || defaultSms({ type, ...values, person_name: values.person_name ?? "" });
-  return { type, ...values, sms_body };
+  return { type, audience, ...values, sms_body };
 }
 
-export async function recipientCount(type: AnnouncementType) {
+export async function recipientCount(type: AnnouncementType, audience: Audience = "all") {
   await requireAdmin();
-  return (await recipientPhones(type)).length;
+  return (await recipientPhones(type, audience)).length;
 }
 
 async function notify(id: number) {
   const a = await getAnnouncement(id);
   if (!a) return { sent: 0, failed: 0 };
   const body = renderSms(a.sms_body || defaultSms(a), a.id);
-  const result = await broadcast(await recipientPhones(a.type), body, a.id);
+  const result = await broadcast(await recipientPhones(a.type, a.audience), body, a.id);
   await recordNotification(id, result.sent, result.failed);
   return result;
 }
@@ -66,9 +67,9 @@ async function notify(id: number) {
 async function publishFromForm(formData: FormData) {
   const a = readForm(formData);
   if (!a.person_name) throw new Error("Name is required");
-  const { type, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body } = a;
+  const { type, audience, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body } = a;
   const id = await insertAnnouncement({
-    type, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body,
+    type, audience, person_name, subtitle, event_at, event_note, location, location_detail, secondary_location, details, contact, sms_body,
   });
   let qs = "?created=1";
   if (formData.get("send") === "on") {
@@ -139,6 +140,12 @@ export async function deleteReport(reportId: string) {
 }
 
 /* ───────── subscribers ───────── */
+
+export async function setSubscriberGender(phone: string, gender: string) {
+  await requireAdmin();
+  await setSubscriberGenderDoc(phone, isGender(gender) ? gender : null);
+  revalidatePath("/admin", "layout");
+}
 
 export async function removeSubscriber(phone: string) {
   await requireAdmin();

@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AnnouncementForm } from "@/components/announcement-form";
 import { createAnnouncement } from "@/lib/admin-actions";
-import { subscriberStats } from "@/lib/data";
+import { recipientCounts } from "@/lib/data";
 
 export default async function NewAnnouncementPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const { type } = await searchParams;
-  const stats = await subscriberStats();
+  const counts = await recipientCounts();
   return (
     <div>
       <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
@@ -17,7 +17,7 @@ export default async function NewAnnouncementPage({ searchParams }: { searchPara
         mode="create"
         action={createAnnouncement}
         initial={{ type: type === "sick" ? "sick" : "janazah" }}
-        counts={{ janazah: stats.janazah, sick: stats.sick }}
+        counts={counts}
       />
     </div>
   );

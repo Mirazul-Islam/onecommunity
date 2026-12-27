@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { HeartPulse, Loader2, Moon, RotateCcw, Save, Send } from "lucide-react";
-import { defaultSms, LINK_TOKEN, smsSegments, toGsm, type AnnouncementType } from "@/lib/announcements";
+import { defaultSms, LINK_TOKEN, smsSegments, toGsm, type AnnouncementType, type Audience, type RecipientCounts } from "@/lib/announcements";
 import { site } from "@/lib/config";
 
 type Values = {
   type: AnnouncementType;
+  audience: Audience;
   person_name: string;
   subtitle: string;
   event_at: string;
@@ -21,9 +22,16 @@ type Values = {
 };
 
 const EMPTY: Omit<Values, "type"> = {
+  audience: "all",
   person_name: "", subtitle: "", event_at: "", event_note: "", location: "",
   location_detail: "", secondary_location: "", details: "", contact: "", sms_body: "",
 };
+
+const AUDIENCES: { key: Audience; label: string; who: string }[] = [
+  { key: "all", label: "Everyone", who: "" },
+  { key: "male", label: "Brothers", who: "male " },
+  { key: "female", label: "Sisters", who: "female " },
+];
 
 const LABELS: Record<AnnouncementType, Record<string, { label: string; placeholder: string; hint?: string }>> = {
   janazah: {
@@ -59,7 +67,7 @@ export function AnnouncementForm({
 }: {
   action: (formData: FormData) => Promise<void>;
   initial?: Partial<Values> & { type: AnnouncementType };
-  counts: Record<AnnouncementType, number>;
+  counts: RecipientCounts;
   mode: "create" | "edit";
   alreadyNotified?: boolean;
 }) {
@@ -72,12 +80,15 @@ export function AnnouncementForm({
   const sms = customSms ? v.sms_body : autoSms;
   const preview = toGsm(sms.split(LINK_TOKEN).join(`${site.url}/announcements/123`));
   const seg = smsSegments(preview);
-  const recipients = counts[v.type];
+  const count = counts[v.type];
+  const recipients = count[v.audience];
+  const unknownGender = Math.max(0, count.all - count.male - count.female);
+  const who = AUDIENCES.find((a) => a.key === v.audience)!.who;
 
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((prev) => ({ ...prev, [k]: e.target.value }));
 
-  function field(k: Exclude<keyof Values, "type" | "sms_body">, opts: { required?: boolean; textarea?: boolean; type?: string } = {}) {
+  function field(k: Exclude<keyof Values, "type" | "audience" | "sms_body">, opts: { required?: boolean; textarea?: boolean; type?: string } = {}) {
     const meta = labels[k];
     if (!meta?.label) return null;
     const common = {
@@ -104,13 +115,14 @@ export function AnnouncementForm({
     <form
       action={action}
       onSubmit={(e) => {
-        if (send && !window.confirm(`Send this text to ${recipients} subscriber${recipients === 1 ? "" : "s"} now?`)) {
+        if (send && !window.confirm(`Send this text to ${recipients} ${who}subscriber${recipients === 1 ? "" : "s"} now?`)) {
           e.preventDefault();
         }
       }}
       className="grid gap-8 lg:grid-cols-[1.35fr_1fr]"
     >
       <input type="hidden" name="type" value={v.type} />
+      <input type="hidden" name="audience" value={v.audience} />
       <input type="hidden" name="sms_body" value={customSms ? v.sms_body : ""} />
 
       <div className="space-y-6">
@@ -246,6 +258,31 @@ export function AnnouncementForm({
               </button>
             )}
 
+            <div role="group" aria-labelledby="audience-label">
+              <p id="audience-label" className="field-label">Who gets the text</p>
+              <div className="grid grid-cols-3 gap-2">
+                {AUDIENCES.map((a) => (
+                  <button
+                    type="button"
+                    key={a.key}
+                    onClick={() => setV((p) => ({ ...p, audience: a.key }))}
+                    aria-pressed={v.audience === a.key}
+                    className={`rounded-xl border-2 px-2 py-2 text-sm transition ${v.audience === a.key ? "border-emerald bg-mint/60" : "border-linen bg-white hover:border-ink/20"}`}
+                  >
+                    <span className="block font-semibold">{a.label}</span>
+                    <span className="block text-xs text-muted">{count[a.key]}</span>
+                  </button>
+                ))}
+              </div>
+              {v.audience !== "all" && (
+                <p className="hint">
+                  {unknownGender > 0 &&
+                    `${unknownGender} subscriber${unknownGender === 1 ? " has" : "s have"} no gender saved and won’t get this text. `}
+                  The announcement still shows to everyone on the website.
+                </p>
+              )}
+            </div>
+
             <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-linen bg-sand/60 p-4">
               <input
                 type="checkbox"
@@ -259,7 +296,7 @@ export function AnnouncementForm({
                   {alreadyNotified ? "Text subscribers again" : "Text subscribers now"}
                 </span>
                 <span className="text-muted">
-                  {recipients} {v.type === "janazah" ? "janazah" : "sick-visit"} subscriber{recipients === 1 ? "" : "s"} will
+                  {recipients} {who}{v.type === "janazah" ? "janazah" : "sick-visit"} subscriber{recipients === 1 ? "" : "s"} will
                   receive this message.
                 </span>
               </span>

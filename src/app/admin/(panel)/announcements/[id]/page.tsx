@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, ExternalLink, Trash2, XCircle } from "lucide-react";
 import { AnnouncementForm } from "@/components/announcement-form";
 import { deleteAnnouncement, setAnnouncementStatus, updateAnnouncement } from "@/lib/admin-actions";
-import { getAnnouncement, subscriberStats } from "@/lib/data";
+import { getAnnouncement, recipientCounts } from "@/lib/data";
 import { timeAgo } from "@/lib/announcements";
 import { ConfirmButton } from "@/components/confirm-button";
 
@@ -16,7 +16,7 @@ export default async function EditAnnouncementPage({
 }) {
   const id = Number((await params).id);
   const sp = await searchParams;
-  const [a, stats] = await Promise.all([getAnnouncement(id), subscriberStats()]);
+  const [a, counts] = await Promise.all([getAnnouncement(id), recipientCounts()]);
   if (!a) notFound();
 
   const update = updateAnnouncement.bind(null, id);
@@ -81,9 +81,10 @@ export default async function EditAnnouncementPage({
         mode="edit"
         action={update}
         alreadyNotified={Boolean(a.notified_at)}
-        counts={{ janazah: stats.janazah, sick: stats.sick }}
+        counts={counts}
         initial={{
           type: a.type,
+          audience: a.audience,
           person_name: a.person_name,
           subtitle: a.subtitle ?? "",
           event_at: a.event_at ?? "",
