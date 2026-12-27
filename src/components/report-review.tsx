@@ -6,11 +6,11 @@ import { TypeBadge } from "@/components/announcement-card";
 import { ReportStatusPill } from "@/components/report-status";
 import { approveReport, deleteReport, setReportStatus } from "@/lib/admin-actions";
 import type { Report } from "@/lib/data";
-import { timeAgo } from "@/lib/announcements";
+import { timeAgo, type RecipientCounts } from "@/lib/announcements";
 import { formatPhone } from "@/lib/phone";
 
 /** Admin review screen for one report sent in by the public. */
-export function ReportReview({ r, stats }: { r: Report; stats: { janazah: number; sick: number } }) {
+export function ReportReview({ r, counts }: { r: Report; counts: RecipientCounts }) {
   const approve = approveReport.bind(null, r.id);
   const dismiss = setReportStatus.bind(null, r.id, "dismissed");
   const reopen = setReportStatus.bind(null, r.id, "pending");
@@ -97,7 +97,7 @@ export function ReportReview({ r, stats }: { r: Report; stats: { janazah: number
           <AnnouncementForm
             mode="create"
             action={approve}
-            counts={{ janazah: stats.janazah, sick: stats.sick }}
+            counts={counts}
             initial={{
               type: r.type,
               person_name: r.person_name,

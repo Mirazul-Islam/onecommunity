@@ -3,9 +3,17 @@ import { intlLocale, type Lang } from "./i18n";
 
 export type AnnouncementType = "janazah" | "sick";
 
+export type Gender = "male" | "female";
+/** Who gets the text for an announcement. The announcement page itself is always public. */
+export type Audience = "all" | Gender;
+export type RecipientCounts = Record<AnnouncementType, Record<Audience, number>>;
+
+export const isGender = (v: unknown): v is Gender => v === "male" || v === "female";
+
 export type Announcement = {
   id: number;
   type: AnnouncementType;
+  audience: Audience;
   person_name: string;
   subtitle: string | null;
   event_at: string | null; // local Halifax time, "YYYY-MM-DDTHH:mm"

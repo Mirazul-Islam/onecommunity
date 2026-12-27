@@ -3,6 +3,7 @@ import { formatPhone, normalizePhone } from "@/lib/phone";
 import { removeSubscriber } from "@/lib/admin-actions";
 import { listSubscribers, subscriberStats } from "@/lib/data";
 import { timeAgo } from "@/lib/announcements";
+import { GenderSelect } from "@/components/gender-select";
 import { ConfirmButton } from "@/components/confirm-button";
 
 export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
@@ -17,6 +18,8 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
       )
     : all;
   const stats = await subscriberStats();
+  const men = all.filter((r) => r.gender === "male").length;
+  const women = all.filter((r) => r.gender === "female").length;
 
   return (
     <div>
@@ -25,6 +28,9 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
           <h1 className="text-3xl font-medium sm:text-4xl">Subscribers</h1>
           <p className="mt-1 text-muted">
             {stats.total} active · {stats.janazah} janazah · {stats.sick} sick-visit
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            {status === "unsubscribed" ? "Unsubscribed" : "Active"}: {men} male · {women} female · {all.length - men - women} not set
           </p>
         </div>
         <a href="/admin/export" className="btn-ghost">
@@ -45,11 +51,12 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
       </form>
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-linen bg-sand/60 text-xs uppercase tracking-wider text-muted">
             <tr>
               <th className="px-5 py-3 font-medium">Name</th>
               <th className="px-5 py-3 font-medium">Phone</th>
+              <th className="px-5 py-3 font-medium">Gender</th>
               <th className="px-5 py-3 font-medium">Alerts</th>
               <th className="px-5 py-3 font-medium">Joined</th>
               <th className="px-5 py-3" />
@@ -58,13 +65,14 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
           <tbody className="divide-y divide-linen">
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-muted">No subscribers found.</td>
+                <td colSpan={6} className="px-5 py-10 text-center text-muted">No subscribers found.</td>
               </tr>
             )}
             {rows.map((r) => (
               <tr key={r.phone} className="hover:bg-sand/40">
                 <td className="px-5 py-3 font-medium">{r.name || <span className="text-muted">—</span>}</td>
                 <td className="px-5 py-3 font-mono">{formatPhone(r.phone)}</td>
+                <td className="px-5 py-3"><GenderSelect phone={r.phone} gender={r.gender} label={r.name || formatPhone(r.phone)} /></td>
                 <td className="px-5 py-3">
                   <span className="flex gap-1.5">
                     {r.notify_janazah && <span className="rounded-full bg-pine px-2 py-0.5 text-xs text-gold-light">Janazah</span>}

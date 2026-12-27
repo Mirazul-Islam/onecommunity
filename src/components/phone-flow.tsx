@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, HeartPulse, Loader2, Moon, Phone, ShieldCheck } from "lucide-react";
 import { requestCode, verifyCode } from "@/lib/verification";
+import type { Gender } from "@/lib/announcements";
 import { useI18n } from "./lang-provider";
 
 type Mode = "subscribe" | "unsubscribe";
@@ -23,6 +24,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
   const [step, setStep] = useState<Step>("details");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
+  const [gender, setGender] = useState<Gender | "">("");
   const [janazah, setJanazah] = useState(true);
   const [sick, setSick] = useState(true);
   const [consent, setConsent] = useState(false);
@@ -37,7 +39,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
   function sendCode() {
     setError(null);
     start(async () => {
-      const res = await requestCode({ phone, purpose: mode, name, janazah, sick, consent, lang });
+      const res = await requestCode({ phone, purpose: mode, name, gender, janazah, sick, consent, lang });
       if (!res.ok) return setError({ msg: res.error, field: res.field });
       setMasked(res.masked);
       setDevCode(res.devCode);
@@ -142,7 +144,50 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
 
             {mode === "subscribe" && (
               <>
-
+                <fieldset aria-describedby={error?.field === "gender" ? "gender-error" : "gender-hint"}>
+                  <legend className="field-label">
+                    {f.gender} <span className="text-rose" aria-hidden="true">*</span>
+                  </legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(
+                      [
+                        { key: "male", title: f.male, body: f.maleBody },
+                        { key: "female", title: f.female, body: f.femaleBody },
+                      ] as const
+                    ).map((g) => (
+                      <label
+                        key={g.key}
+                        className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold ${
+                          gender === g.key
+                            ? "border-emerald bg-mint/60 ring-4 ring-emerald/10"
+                            : error?.field === "gender" ? "border-rose bg-white" : "border-linen bg-white hover:border-ink/20"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="gender"
+                          value={g.key}
+                          checked={gender === g.key}
+                          onChange={() => {
+                            setGender(g.key);
+                            if (error?.field === "gender") setError(null);
+                          }}
+                          className="size-5 shrink-0 accent-emerald"
+                          required
+                        />
+                        <span>
+                          <span className="block font-semibold">{g.title}</span>
+                          <span className="block text-sm text-muted">{g.body}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  {error?.field === "gender" ? (
+                    <p id="gender-error" role="alert" className="mt-1.5 text-sm text-[#8a3b33]">{error.msg}</p>
+                  ) : (
+                    <p id="gender-hint" className="hint">{f.genderHint}</p>
+                  )}
+                </fieldset>
 
                 <fieldset>
                   <legend className="field-label">{f.notifyAbout}</legend>
@@ -183,7 +228,7 @@ export function PhoneFlow({ mode }: { mode: Mode }) {
               </>
             )}
 
-            {error && !["prefs", "name"].includes(error.field ?? "") && (
+            {error && !["prefs", "name", "gender"].includes(error.field ?? "") && (
               <p role="alert" className="rounded-2xl bg-rose/10 px-4 py-3 text-sm text-[#8a3b33]">{error.msg}</p>
             )}
 

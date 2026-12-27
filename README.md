@@ -6,7 +6,7 @@ A website where community members subscribe with their phone number to receive a
 
 **Public site**
 - **Home** — illustrated Halifax harbour hero, live announcements, the virtues of visiting the sick and janazah (with authentic hadith), how-it-works, donate call-to-action.
-- **Text alerts** (`/subscribe`) — phone number + one-time SMS code verification, choose janazah alerts, sick-visit alerts, or both. Consent checkbox (CASL-friendly). `/unsubscribe` works the same way, and replying **STOP** to any text also works.
+- **Text alerts** (`/subscribe`) — phone number + one-time SMS code verification, male/female, choose janazah alerts, sick-visit alerts, or both. Consent checkbox (CASL-friendly). `/unsubscribe` works the same way, and replying **STOP** to any text also works.
 - **Announcements** (`/announcements`, `/announcements/[id]`) — every text links to a page with the time, masjid/hospital, burial place, “Get directions”, “Add to calendar” (.ics), share button and the relevant du‘as.
 - **Let us know** (`/report`) — anyone can tell the admins about a janazah or someone who is sick: the details they know, plus their own name and phone (seen only by admins) and a confirmation that the family is okay with it being shared. Nothing is published until an admin approves it.
 - **Why it matters** (`/guidance`) — hadith on visiting the sick and janazah, visiting etiquette, du‘as with Arabic/transliteration/meaning, step-by-step guide to praying janazah.
@@ -17,7 +17,8 @@ A website where community members subscribe with their phone number to receive a
 - Form adapts to the type; **live SMS preview** with character/segment count; message text auto-generated and editable.
 - Publish to the website and text all matching subscribers in one step (with confirmation), resend, archive, delete.
 - **Reports** (`/admin/reports`) — news sent in from “Let us know”. Open one to see who sent it (with Call / Text buttons), then check the pre-filled announcement form and publish (optionally texting subscribers), or dismiss it. A badge in the admin menu shows how many are waiting, and `ADMIN_ALERT_PHONES` can text you when a new one arrives.
-- Subscriber list with search, removal and CSV export.
+- Text everyone, only brothers, or only sisters. People who joined before the male/female question have no gender saved and only get “Everyone” texts until it is set in the subscriber list or they sign up again.
+- Subscriber list with search, gender, removal and CSV export.
 
 ## Running locally
 
